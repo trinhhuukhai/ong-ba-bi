@@ -9,20 +9,25 @@ Làm từ trên xuống. **Không cần chờ Claude duyệt giữa các phần*
 | 1 | PHẦN 2B bản mới: vải, mũ dép, lọn tóc, con ngươi | 37 ảnh | `codex/phan-2b-vai` |
 | 1b | PHẦN 2D (mới): nét mặt còn thiếu | 19 ảnh | `codex/phan-2d-net-mat` |
 | 2 | PHẦN 2C: bầu trời và ảnh mẫu ánh sáng | 18 ảnh | `codex/phan-2c-troi` |
-| 3 | PHẦN 5 đợt 2: cây (Blender) | 13 mô hình | `codex/phan-5-cay` |
 | 4 | PHẦN 3: vật dụng | 36 ảnh | `codex/phan-3-vat-dung` |
 | 6 | PHẦN 4: tranh bìa | 4 ảnh | `codex/phan-4-tranh` |
 
-**PHẦN 5 đợt 1 (con vật) và đợt 3 (đồ đạc): Claude nhận làm từ đêm 31/12**, Codex bỏ qua. Nếu Codex đã làm dở thì cứ đẩy lên, bản nào đẹp hơn sẽ được dùng.
+**PHẦN 5 (con vật, cây, đồ đạc): Claude đã làm xong cả ba đợt trong đêm 31/12**, Codex bỏ qua. Nếu Codex đã làm dở thì cứ đẩy lên, bản nào đẹp hơn sẽ được dùng.
 
 Hai phần đã đổi so với bản trước, đọc lại trong `PROMPT_CODEX.md`:
 
 - **PHẦN 2B**: bỏ ảnh thân áo, tay áo, ống quần. Claude đang dựng người bằng Blender, quần áo cắt may và cho rơi bằng mô phỏng vải nên đã có nếp gấp thật. Giờ chỉ cần tấm vải phẳng, nối liền bốn mép.
-- **PHẦN 5**: Codex không làm người. Làm trâu, gà, chó, cây, đồ đạc. Có công cụ kiểm tra mới `tools/kiem_glb.py`.
+- **PHẦN 5**: Codex không làm người. Trâu, gà, chó, cây, đồ đạc, nhà dân Claude cũng đã dựng xong. Có công cụ kiểm tra mới `tools/kiem_glb.py`.
 
 - **PHẦN 2D** (thêm 1/1/2027): 17 người đã dựng xong bằng Blender và đang ở trên `main`, mặt nắn theo đúng ảnh Codex vẽ. Năm người mới có ảnh `thuong`, cần thêm cười, sợ, buồn. Có thêm một khuôn mặt mới.
 
 Ảnh mẫu ánh sáng cho PHẦN 2C đã có đủ 8 tấm trong `ref/anhsang/`.
+
+## Ảnh PHẦN 1 đang được dùng thế nào
+
+- Tường, ngói, gạch, gỗ, rơm: lấy luôn ảnh làm mặt gồ ghề, thêm loang bẩn và vữa tróc bằng shader. Ảnh `ngoi.jpg` được cắt thành từng hàng ngói thật.
+- `laCau`, `laChuoi`, `laTre`, `bui`, `co`: dùng trực tiếp trên mô hình cong, rất đẹp.
+- `laTan`: lá nhìn gần ra cả bụi tròn nên tán bị phẳng. Claude đã render ba nhánh lá riêng (`laNhan`, `laXoan`, `laDa`) bằng `tools/cay/canh.py`. Không cần vẽ lại.
 
 ## Nhận xét PHẦN 2A (pull request #2)
 

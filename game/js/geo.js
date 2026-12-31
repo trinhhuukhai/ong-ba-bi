@@ -2,6 +2,8 @@
 import * as THREE from '../vendor/three.module.js';
 // chất liệu là một bức tranh/biển chữ: trải vừa khít một mặt
 export const FIT=new Set(['anh','hoanhPhi','lich','bienLang','bienHTX','bienDiem','bienKho']);
+// cỡ thật của ô chất liệu so với s: viên gạch 22 cm, viên ngói 16 cm, tấm ván 14 cm
+const CO={gach:.54,daong:.6,ngoi:.65,san:.55,go:.6,rom:.6,phen:.62};
 const V=new THREE.Vector3(),N=new THREE.Matrix3();
 export class Geo{
   constructor(){this.m={};this.M=new THREE.Matrix4();this.st=[]}
@@ -11,14 +13,14 @@ export class Geo{
   v(k,p,n,uv,c){const o=this._(k);V.set(...p).applyMatrix4(this.M);o.p.push(V.x,V.y,V.z);N.getNormalMatrix(this.M);V.set(...n).applyMatrix3(N).normalize();o.n.push(V.x,V.y,V.z);o.u.push(uv[0],uv[1]);o.c.push(c[0],c[1],c[2])}
   tri(k,a,b,c,ua,ub,uc,n,ca=[1,1,1],cb=ca,cc=ca){if(!n){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]]}const nn=Array.isArray(n[0])?n:[n,n,n];this.v(k,a,nn[0],ua,ca);this.v(k,b,nn[1],ub,cb);this.v(k,c,nn[2],uc,cc)}
   // a,b dưới; c,d trên (ngược chiều kim đồng hồ). s: số mét mỗi ô chất liệu
-  quad(k,a,b,c,d,{s=2,col=1,bot,uv,n,two=false}={}){const L=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);const U=L(a,b)/s,W=L(a,d)/s;const t=uv||(FIT.has(k)?[[0,0],[1,0],[1,1],[0,1]]:[[0,0],[U,0],[U,W],[0,W]]);const f=x=>typeof x==='number'?[x,x,x]:x;const top=f(col),lo=f(bot??col);
+  quad(k,a,b,c,d,{s=2,col=1,bot,uv,n,two=false}={}){const L=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);s*=CO[k]||1;const U=L(a,b)/s,W=L(a,d)/s;const t=uv||(FIT.has(k)?[[0,0],[1,0],[1,1],[0,1]]:[[0,0],[U,0],[U,W],[0,W]]);const f=x=>typeof x==='number'?[x,x,x]:x;const top=f(col),lo=f(bot??col);
     this.tri(k,a,b,c,t[0],t[1],t[2],n&&[n[0],n[1],n[2]],lo,lo,top);this.tri(k,a,c,d,t[0],t[2],t[3],n&&[n[0],n[2],n[3]],lo,top,top);
     if(two){this.tri(k,c,b,a,t[2],t[1],t[0],null,top,lo,lo);this.tri(k,d,c,a,t[3],t[2],t[0],null,top,top,lo)}return this}
   // hộp đặt trên mặt y
   box(k,x,y,z,w,h,d,{ry=0,s=2,col=1,bot,top=k,skipB=true}={}){this.push(x,y,z,ry);const a=w/2,b=d/2,o={s,col,bot:bot??(typeof col==='number'?col*.78:col.map(v=>v*.78))};
     this.quad(k,[-a,0,b],[a,0,b],[a,h,b],[-a,h,b],o);this.quad(k,[a,0,-b],[-a,0,-b],[-a,h,-b],[a,h,-b],o);this.quad(k,[a,0,b],[a,0,-b],[a,h,-b],[a,h,b],o);this.quad(k,[-a,0,-b],[-a,0,b],[-a,h,b],[-a,h,-b],o);
     this.quad(top,[-a,h,b],[a,h,b],[a,h,-b],[-a,h,-b],{s,col});if(!skipB)this.quad(k,[-a,0,-b],[a,0,-b],[a,0,b],[-a,0,b],{s,col:.5});return this.pop()}
-  cyl(k,x,y,z,r0,r1,h,n=8,{s=1,col=1,bot,cap=true,open=false,rx=0,rz=0}={}){this.push(x,y,z,0,1,rx,rz);const f=v=>typeof v==='number'?[v,v,v]:v,C=f(col),B=f(bot??(typeof col==='number'?col*.8:col));
+  cyl(k,x,y,z,r0,r1,h,n=8,{s=1,col=1,bot,cap=true,open=false,rx=0,rz=0}={}){this.push(x,y,z,0,1,rx,rz);s*=CO[k]||1;const f=v=>typeof v==='number'?[v,v,v]:v,C=f(col),B=f(bot??(typeof col==='number'?col*.8:col));
     for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,A=[Math.sin(a),Math.cos(a)],D=[Math.sin(b),Math.cos(b)],ua=i/n*Math.max(1,Math.round(6.28*r0/s)),ub=(i+1)/n*Math.max(1,Math.round(6.28*r0/s));
       const p=[A[0]*r0,0,A[1]*r0],q=[D[0]*r0,0,D[1]*r0],u=[D[0]*r1,h,D[1]*r1],w=[A[0]*r1,h,A[1]*r1],na=[A[0],(r0-r1)/h,A[1]],nb=[D[0],(r0-r1)/h,D[1]];
       this.tri(k,p,q,u,[ua,0],[ub,0],[ub,h/s],[na,nb,nb],B,B,C);if(r1>.001)this.tri(k,p,u,w,[ua,0],[ub,h/s],[ua,h/s],[na,nb,na],B,C,C);
