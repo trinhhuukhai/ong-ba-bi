@@ -10,16 +10,19 @@ V={'me':(.97,.93,'equalizer=f=220:t=q:w=1:g=2'),'ti':(1.17,.95,''),'ba':(.92,.84
 'lam':(.76,1.05,'equalizer=f=150:t=q:w=1:g=3'),'truong':(.72,1.08,'equalizer=f=140:t=q:w=1:g=3'),'lang':(.7,.86,'tremolo=f=5:d=0.12'),'dl':(.78,1.04,''),'dn':(1.02,1.02,''),'ban':(.98,1.02,''),
 'loa':(.8,.92,'highpass=f=500,lowpass=f=2600,acrusher=bits=8:mode=log:aa=1:mix=0.35,volume=5dB,aecho=0.8:0.7:180|390|640:0.4|0.25|0.14'),
 'babi':(.7,.8,'equalizer=f=120:t=q:w=1:g=4,aecho=0.9:0.5:70|140:0.16|0.09'),'ba45':(.75,.9,'equalizer=f=130:t=q:w=1:g=3')}
-m=f'{model}/{os.path.basename(model.rstrip("/"))}'; onnx=[f for f in os.listdir(model) if f.endswith('.onnx')][0]
+m=model; onnx=[f for f in os.listdir(model) if f.endswith('.onnx')][0]
 tts=sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=f'{model}/{onnx}',lexicon='',data_dir=f'{model}/espeak-ng-data',tokens=f'{model}/tokens.txt',noise_scale=.5,noise_scale_w=.65),num_threads=4)))
 import soundfile as sf
+new=[]
 for k,(w,t) in L.items():
-    p,sp,_=V[w]; a=tts.generate(t.replace('…',','),sid=0,speed=sp/p); sf.write(f'{tmp}/{k}.raw.wav',np.array(a.samples),a.sample_rate)
-SR=a.sample_rate
+    p,sp,_=V[w]; key=f'{sp/p:.4f}|{t}'; old=f'{tmp}/{k}.txt'
+    if os.path.exists(old) and open(old,encoding='utf-8').read()==key and os.path.exists(f'{tmp}/{k}.raw.wav'): continue   # câu không đổi thì giữ bản cũ
+    new.append(k); a=tts.generate(t.replace('…',','),sid=0,speed=sp/p); sf.write(f'{tmp}/{k}.raw.wav',np.array(a.samples),a.sample_rate); open(old,'w',encoding='utf-8').write(key)
+SR=sf.info(f'{tmp}/{next(iter(L))}.raw.wav').samplerate; print('tạo mới',len(new),'câu:',*new[:12])
 def fx(k):
     p,_,f=V[L[k][0]]; c=[f'asetrate={int(SR*p)}','aresample=24000']+([f] if f else [])+['loudnorm=I=-18:TP=-2:LRA=7','aresample=24000','silenceremove=start_periods=1:start_threshold=-48dB','apad=pad_dur=0.12']
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{tmp}/{k}.raw.wav','-af',','.join(c),'-ac','1',f'{tmp}/{k}.wav'],check=True)
-with ThreadPoolExecutor(4) as ex: list(ex.map(fx,L))
+with ThreadPoolExecutor(4) as ex: list(ex.map(fx,[k for k in L if k in new or not os.path.exists(f'{tmp}/{k}.wav')]))
 # gộp theo chương thành sprite mp3 để tải nhanh
 G={}
 for k in L: G.setdefault({'c':'d2','i':'d0','e':'e','f':'e'}.get(k[0],k.split('_')[0]),[]).append(k)

@@ -1,6 +1,6 @@
 # Ông Ba Bị
 
-Game PC góc nhìn thứ nhất, lấy chuyện dọa trẻ con "ông ba bị chín quai mười hai con mắt". Mười ngày ở một làng quê Bắc Bộ, tháng Tám năm 1989.
+Game PC góc nhìn thứ nhất, lấy chuyện dọa trẻ con "ông ba bị chín quai mười hai con mắt". Bảy ngày ở một làng quê Bắc Bộ, tháng Tám năm 1989.
 
 **Trạng thái: đang làm.** Bản đồ, nhân vật, lời thoại và giọng đọc đã có. Phần chơi đang được viết.
 
