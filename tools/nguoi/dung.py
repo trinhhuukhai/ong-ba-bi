@@ -236,4 +236,5 @@ def xuat(id, M, X, h, skin, G, mat_, hd):
         if mk: e['M'] = {k: [ghi(np.pad(np.round(v / np.abs(v).max() * 127).astype(np.int8), ((0, 0), (0, 1)))), round(float(np.abs(v).max()), 6)] for k, v in mk.items()}
         hdr['mon'].append(e)
     j = json.dumps(hdr, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); os.makedirs(GAME + '/nguoi', exist_ok=True); open(f'{GAME}/nguoi/{id}.bin', 'wb').write(np.uint32(len(j)).tobytes() + j + bytes(buf)); print(f'  {id}: {tt} tam giác, {len(hdr["mon"])} nhóm, {(len(j) + len(buf)) // 1024} KB')
+    import lapmieng; lapmieng.sua(f'{GAME}/nguoi/{id}.bin')
 if __name__ == '__main__': lam(sys.argv[1])

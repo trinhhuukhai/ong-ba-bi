@@ -37,10 +37,18 @@ const lap=t=>{if(t&&!t.userData.lap){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anis
 let xamT;const xam=()=>xamT??=(()=>{const t=canvasTex(4,4,g=>{g.fillStyle='#808080';g.fillRect(0,0,4,4)});t.colorSpace=THREE.NoColorSpace;return t})();
 function matVai(ten,mau,ct,o={}){const v=lap(ASSETS.vai[ten]||ASSETS.do[ten]),co=!!v,t=v||(ten==='hoaNhi'?hoaTam():vaiTam()),bong=/luaDen/.test(ten),the=ten==='theDen',nhung=ten==='khanNhung';
   const u={uV:{value:t},uCt:{value:ct?TEX[ct+'!']||xam():xam()},uMau:{value:co?new THREE.Color(1,1,1):lin(mau||'808080')},uTi:{value:co?2.5:8},uCo:{value:co?1:0}};
-  const m=new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:bong?26:the?14:8,specular:bong?0x1c1c21:the?0x121213:nhung?0x0a0a0c:0x0b0a09});m.defines={USE_UV:'',...(o.cat?{CAT:''}:{})};
-  return gan(m,'vai'+(o.cat?'c':''),{u,vs:'varying vec2 vU;',vb:'vU=uv;',fs:'uniform sampler2D uV,uCt;uniform vec3 uMau;uniform float uTi,uCo;varying vec2 vU;float hg;',
+  const m=new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:bong?20:the?14:8,specular:bong?0x19191d:the?0x121213:nhung?0x0a0a0c:0x0b0a09});m.defines={USE_UV:'',...(o.cat?{CAT:''}:{}),...(bong?{LUA:''}:{})};
+  return gan(m,'vai'+(o.cat?'c':'')+(bong?'l':''),{u,vs:'varying vec2 vU;',vb:'vU=uv;',fs:'uniform sampler2D uV,uCt;uniform vec3 uMau;uniform float uTi,uCo;varying vec2 vU;float hg;',
     mau:`vec4 ct=vU.x<-.5?vec4(.502,.502,.502,1.):texture2D(uCt,vU);\n#ifdef CAT\nif(ct.a<.5)discard;\n#endif\nvec3 f=ba(uV,vRp*uTi,normalize(vRn+1e-5));f=mix(f*1.42*uMau,f,uCo);vec3 k=pow(ct.rgb*1.992,vec3(1.6));float ao=smoothstep(-.05,1.,vC.a);hg=dot(f,vec3(.33))*.35+ct.g*.55;diffuseColor.rgb=f*k*vC.rgb*mix(.30,1.,ao);`,
-    np:'normal=gon(-vViewPosition,normal,hg*mix(.0014,.0030,uCo),1.);'})}
+    np:`float nep=0.;
+{vec3 q=vRp;float w=sin(q.y*11.+q.x*9.)*1.3+sin(q.y*23.-q.z*17.)*.6,a=sin((q.x+q.z*.7)*62.+w*1.5+q.y*8.),b=sin((q.z-q.x*.6)*47.+w*1.1-q.y*13.),c=sin(q.y*46.+sin(q.x*31.+q.z*23.)*1.7);nep=(a*abs(a)*.5+b*abs(b)*.4)*(.6+.4*sin(q.y*7.+2.))+c*abs(c)*.45*(.5+.5*sin(q.y*15.+q.x*12.+1.));
+#ifdef LUA
+nep*=.0125;
+#else
+nep*=.0052;
+#endif
+}
+normal=gon(-vViewPosition,normal,hg*mix(.0014,.0030,uCo)+nep,1.);`})}
 // tóc
 let theT;const theTam=()=>theT??=(()=>{const t=canvasTex(1024,1024,g=>{const r=rng(17);for(let c=0;c<8;c++){const n=[260,240,150,130,110,46,30,20][c],x0=c*128;for(let i=0;i<n;i++){const a=(r()+r()+r())/3,x=x0+10+a*108,l=1024*(1-Math.pow(r(),2.2)*.62)*(1-Math.abs(a-.5)*.35),q=90+r()*150|0,dx=(r()-.5)*34;g.strokeStyle=`rgba(${q},${q},${q},${.72+r()*.28})`;g.lineWidth=1.6+r()*1.9;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+dx*.2,l*.35,x+dx,l*.7,Math.max(x0+3,Math.min(x0+125,x+dx*1.3)),l);g.stroke()}}});t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;return t})();
 const TOC={den:'181310',chay:'2c1d13',bac:'9f9686',muoi:'5d574f'};

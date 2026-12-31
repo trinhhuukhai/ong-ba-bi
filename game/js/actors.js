@@ -1,5 +1,5 @@
 // Nhân vật: người, ông Ba Bị, trâu, gà, chó... dựng bằng khối, cử động bằng tay
-import {aoToi,quaiBen,gayTre} from './aotoi.js';import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {napVat,coVat,dungVat} from './vat.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';
+import {aoToi,quaiBen,gayTre,quaiVai} from './aotoi.js';import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {napVat,coVat,dungVat} from './vat.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),cache={};const M=c=>cache[c]??=mat(c);
 const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,typeof m==='number'?M(m):m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
 // chi tròn hai đầu; đầu người thon cằm
@@ -59,7 +59,7 @@ export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',ma
     S.ry0=ry;(J.torG||J.tor).add(S);A.sacks.push(S);return S};
   A.truoc=v=>{A.sacks[0].rotation.y=v?-.75:A.sacks[0].ry0;A.sacks[1].rotation.y=v?.75:A.sacks[1].ry0};   // xoay bị cho mắt nhìn ra trước
   sack(-.42,.12,-.18,-1.9);sack(.42,.12,-.18,1.9);sack(0,.3,-.42,3.14);
-  for(const s of[-1,1]){const N=!!J.moi,t=mesh(new THREE.TorusGeometry(.3,.02,8,40).scale(N?.62:1,N?.93:1.1,.75),mat(0x8e6c3c),s*(N?.085:.06),N?.275:.3,N?-.02:0);t.rotation.set(0,1.57,s*(N?.30:.5));(J.torG||J.tor).add(t)}
+  for(const s of[-1,1]){const N=!!J.moi,t=quaiVai(N?.62:1,N?.93:1.1,1).mesh(vlGoc);t.position.set(s*(N?.085:.06),N?.275:.3,N?-.02:0);t.rotation.set(0,1.57,s*(N?.30:.5));(J.torG||J.tor).add(t)}
   const st=gayTre(1.80).mesh(vlGoc);st.children.length?st.children.forEach(o=>o.position.y-=.13):0;(J.tayR||J.eR).add(st);st.position.set(0,J.moi?0:-.27,J.moi?0:.04);A.stick=st;
   A.glow=young?0:1;A.nEyes=12;A.eyeCol=new THREE.Color(1.6,1.15,.5);
   A.extra=(dt,t)=>{for(let i=0;i<12;i++){const c=i>>1,bl=Math.sin(t*.9+c*2.3)>.985||Math.sin(t*1.7+c*5.1)>.992?0:1;const on=i<A.nEyes?A.glow*bl:0;A.eyes[i].material.color.copy(A.eyeCol).multiplyScalar(on*(.75+.25*Math.sin(t*2+c)));A.eyes[i].scale.y=bl?1:.1;A.eyes[i].visible=i<A.nEyes&&(A.glow>0)}
