@@ -1,0 +1,16 @@
+// Tìm đường trên lưới 1 m, ưu tiên đi theo đường làng thật
+import {dist} from './util.js';
+export class Nav{
+  constructor(w){this.w=w;this.n=w.gw*w.gh;this.refresh()}
+  refresh(){const w=this.w,B=this.B=new Uint8Array(this.n),{gw,gh}=w;this.gw=gw;this.gh=gh;const O=this.O=[w.origin[0],w.origin[1]];const seen=new Set();
+    for(let j=0;j<gh;j++)for(let i=0;i<gw;i++)if(w.H[j*gw+i]<-1.15)B[j*gw+i]=1;
+    for(const f of w.floors)this.paint(f.x,f.z,f.w,f.d,f.c,f.s,0);
+    for(const a of w.cols.values())for(const o of a){if(seen.has(o)||!o.on)continue;seen.add(o);if(o.circ){const r=o.r+.3;for(let j=Math.ceil(o.z-r-O[1]);j<=o.z+r-O[1];j++)for(let i=Math.ceil(o.x-r-O[0]);i<=o.x+r-O[0];i++)if(i>=0&&j>=0&&i<gw&&j<gh&&dist(i+O[0],j+O[1],o.x,o.z)<r)B[j*gw+i]=1}else this.paint(o.x,o.z,o.hw+.34,o.hd+.34,o.c,o.s,1)}}
+  paint(x,z,hw,hd,c,s,v){const{gw,gh,O,B}=this,r=Math.hypot(hw,hd);for(let j=Math.max(0,Math.ceil(z-r-O[1]));j<=Math.min(gh-1,z+r-O[1]);j++)for(let i=Math.max(0,Math.ceil(x-r-O[0]));i<=Math.min(gw-1,x+r-O[0]);i++){const dx=i+O[0]-x,dz=j+O[1]-z,a=dx*c-dz*s,b=dx*s+dz*c;if(Math.abs(a)<hw&&Math.abs(b)<hd)B[j*gw+i]=v}}
+  free(i,j){const{gw,gh,B}=this;for(let r=0;r<7;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const x=i+a,y=j+b;if(x>1&&y>1&&x<gw-2&&y<gh-2&&!B[y*gw+x])return y*gw+x}return j*gw+i}
+  // trả về danh sách điểm [x,z]; null nếu không tới được
+  path(ax,az,bx,bz,max=260000){const{gw,B,O,w}=this,s=this.free(Math.round(ax-O[0]),Math.round(az-O[1])),e=this.free(Math.round(bx-O[0]),Math.round(bz-O[1]));const G=this.G??=new Float32Array(this.n),F=this.F??=new Int32Array(this.n),V=this.V??=new Int32Array(this.n);const id=this.id=(this.id||0)+1;const ex=e%gw,ey=(e/gw)|0;const hp=[],hf=[];const push=(n,f)=>{let i=hp.length;hp.push(n);hf.push(f);while(i){const p=(i-1)>>1;if(hf[p]<=hf[i])break;[hp[p],hp[i]]=[hp[i],hp[p]];[hf[p],hf[i]]=[hf[i],hf[p]];i=p}};const pop=()=>{const r=hp[0],n=hp.pop(),f=hf.pop();if(hp.length){hp[0]=n;hf[0]=f;let i=0;for(;;){let a=i*2+1;if(a>=hp.length)break;if(a+1<hp.length&&hf[a+1]<hf[a])a++;if(hf[a]>=hf[i])break;[hp[a],hp[i]]=[hp[i],hp[a]];[hf[a],hf[i]]=[hf[i],hf[a]];i=a}}return r};
+    const H=n=>Math.hypot(n%gw-ex,((n/gw)|0)-ey)*.8;G[s]=0;V[s]=id;F[s]=-1;push(s,H(s));let k=0;while(hp.length&&k++<max){const n=pop();if(n===e){const p=[];let q=n;while(q>=0){p.push([q%gw+O[0],((q/gw)|0)+O[1]]);q=F[q]}return this.simp(p.reverse(),bx,bz)}const g=G[n];for(const[dx,dy,c]of[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.42],[-1,1,1.42],[1,-1,1.42],[-1,-1,1.42]]){const m=n+dx+dy*gw;if(m<0||m>=this.n||B[m]||(dx&&dy&&(B[n+dx]||B[n+dy*gw])))continue;const x=m%gw+O[0],z=((m/gw)|0)+O[1];const c2=g+c*(w.mask(x,z,0)>.8?.8:1.5);if(V[m]!==id||c2<G[m]-1e-4){V[m]=id;G[m]=c2;F[m]=n;push(m,c2+H(m))}}}return null}
+  simp(p,bx,bz){const o=[p[0]];let a=0;while(a<p.length-1){let b=Math.min(p.length-1,a+9);while(b>a+1&&!this.clear(p[a],p[b]))b--;o.push(p[b]);a=b}if(!this.B[Math.round(bz-this.O[1])*this.gw+Math.round(bx-this.O[0])])o[o.length-1]=[bx,bz];return o.slice(1)}
+  clear(a,b){const n=Math.ceil(dist(a[0],a[1],b[0],b[1])*2);for(let i=0;i<=n;i++){const t=i/n,x=Math.round(a[0]+(b[0]-a[0])*t-this.O[0]),z=Math.round(a[1]+(b[1]-a[1])*t-this.O[1]);if(this.B[z*this.gw+x])return false}return true}
+}

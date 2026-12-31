@@ -1,0 +1,36 @@
+// Ánh sáng từng thời khắc trong ngày. Màu quê: rơm, vôi, đất, khói, đèn dầu
+import * as THREE from '../vendor/three.module.js';import {U} from './world.js';import {clamp,lerp,smooth} from './util.js';
+const S=(o)=>({top:0x4f8fc4,hor:0xf0ddb0,fogD:.0042,sunC:0xfff0cc,sunI:3.1,az:.9,el:.9,hs:0xcfe0ea,hg:0x8a7a4a,hI:1.75,star:0,cloud:.42,cC:0xfff6e2,cS:0xc4b494,moonI:0,wind:.45,rain:0,night:0,wet:0,smoke:.12,fly:0,expo:1,sat:.84,con:1.05,lift:[.032,.026,.018],gain:[1.02,1.0,.95],vig:.3,grain:.028,bloom:.45,sepia:0,mud:.4,amb:1,...o});
+export const MOODS={
+  sang:S({top:0x6aa4c8,hor:0xf6dca4,sunC:0xffdf9e,sunI:2.7,az:1.9,el:.42,hI:1.6,fogD:.0062,smoke:.22}),
+  trua:S({}),
+  chieu:S({top:0x5f8fb0,hor:0xf7c67a,sunC:0xffc46a,sunI:3.0,az:-1.75,el:.36,hs:0xe0dac8,hI:1.5,cC:0xffe2ae,cS:0xb08a68,fogD:.0055,smoke:.5,gain:[1.05,1,.91]}),
+  hoanghon:S({top:0x3c4a72,hor:0xf08a48,sunC:0xff8a3c,sunI:2.2,az:-1.62,el:.10,hs:0xa89ab0,hg:0x7a5a44,hI:1.15,cC:0xffb070,cS:0x7a5264,fogD:.0068,smoke:.6,night:.35,wind:.3,fly:.15,gain:[1.08,.98,.9],vig:.42}),
+  xamtoi:S({top:0x18233f,hor:0x6a5a6a,sunC:0xff9a6a,sunI:.35,az:-1.62,el:.03,hs:0x5a6484,hg:0x3a3230,hI:.62,cC:0x6a6078,cS:0x2a2c40,star:.4,moonI:.7,fogD:.009,smoke:.4,night:1,fly:.7,wind:.3,amb:.35,sat:.92,gain:[.98,.98,1.04],vig:.5,expo:1.1}),
+  dem:S({top:0x070d1c,hor:0x1d2a3a,sunC:0x9ab4dc,sunI:.42,moon:1,hs:0x3a4c6c,hg:0x1c1e20,hI:.40,cC:0x3a465c,cS:0x10151f,star:1,moonI:1,fogD:.0125,smoke:.1,night:1,fly:1,wind:.32,amb:.14,sat:.82,con:1.06,lift:[.008,.014,.026],gain:[.94,1,1.09],vig:.55,grain:.04,expo:1.7,bloom:.8}),
+  khuya:S({top:0x050914,hor:0x141d2a,sunC:0x8aa4cc,sunI:.28,moon:1,hs:0x2c3a54,hg:0x141618,hI:.32,cC:0x2a3446,cS:0x0c1018,star:.8,moonI:1,fogD:.019,night:.45,fly:.6,wind:.4,amb:.1,sat:.75,lift:[.006,.012,.024],gain:[.92,1,1.1],vig:.62,grain:.045,expo:1.7,bloom:.85}),
+  suong:S({top:0x9aa4a4,hor:0xd6d0bc,sunC:0xffe4b8,sunI:.75,az:-1.7,el:.3,hs:0xc8cac0,hg:0x8a8468,hI:1.2,cloud:.9,cC:0xd8d4c8,cS:0xb0aca0,fogD:.036,wind:.12,sat:.82,smoke:0,lift:[.05,.048,.04],vig:.4}),
+  giong:S({top:0x3a4450,hor:0x9a9684,sunC:0xe8e0c0,sunI:.7,az:-1.2,el:.6,hs:0x98a4aa,hg:0x5a5440,hI:.95,cloud:.98,cC:0x8a8e90,cS:0x3a4048,fogD:.008,wind:1.5,sat:.85,smoke:0,gain:[.97,1,1.0],vig:.45,amb:.6}),
+  bao:S({top:0x0b1018,hor:0x1e2830,sunC:0x8a9cb0,sunI:.16,az:.5,el:.8,hs:0x34424e,hg:0x161819,hI:.42,cloud:1,cC:0x28323a,cS:0x0c1116,fogD:.02,wind:2.1,rain:1,night:.8,wet:1,smoke:0,sat:.72,con:1.08,lift:[.006,.014,.02],gain:[.93,1.02,1.05],vig:.6,grain:.04,expo:1.6,amb:.14,mud:1,bloom:.85}),
+  baongay:S({top:0x2c363e,hor:0x6a7270,sunC:0xc0c8c0,sunI:.35,az:.5,el:.8,hs:0x78868a,hg:0x44423a,hI:.85,cloud:1,cC:0x5a6468,cS:0x262e34,fogD:.013,wind:1.8,rain:.85,wet:1,smoke:0,night:.7,sat:.74,gain:[.95,1.01,1.02],vig:.55,amb:.45,mud:1}),
+  daumua:S({top:0x7aa0b4,hor:0xe6dcc0,sunC:0xffeac0,sunI:1.9,az:1.8,el:.5,hs:0xc4d2d4,hI:1.1,cloud:.7,cC:0xf4ecdc,cS:0x9aa0a0,wet:.8,fogD:.0075,wind:.4,sat:1}),
+  xua:S({top:0x7c776a,hor:0xc8bc9c,sunC:0xffe6b4,sunI:1.2,az:-1.5,el:.32,hs:0xb8b09c,hg:0x6a5c44,hI:.85,cloud:.85,cC:0xc8bea6,cS:0x7e7868,fogD:.013,wind:.5,smoke:0,night:0,sat:.35,con:1.12,sepia:.72,vig:.55,grain:.06,expo:.95,bloom:.6}),
+  xuadem:S({top:0x14161c,hor:0x3a3a3c,sunC:0xb8bcc4,sunI:.55,moon:1,hs:0x54585c,hg:0x26241f,hI:.5,star:.7,moonI:1,cC:0x3a3a3c,cS:0x121214,fogD:.016,wind:.6,smoke:0,night:0,sat:.3,con:1.12,sepia:.6,vig:.66,grain:.06,expo:1.6,bloom:.8,amb:.16}),
+  binhminh:S({top:0x5a86b4,hor:0xffc684,sunC:0xffb868,sunI:2.6,az:1.55,el:.13,hs:0xc8c4d0,hg:0x7a6a50,hI:1.05,cloud:.5,cC:0xffe0b4,cS:0xc08a80,fogD:.0065,wind:.25,wet:.7,smoke:.1,gain:[1.06,1,.93],mud:1}),
+  aerial:S({top:0x6aa0c4,hor:0xf8d49a,sunC:0xffd48a,sunI:3,az:1.9,el:.34,hI:1.2,fogD:.0010,smoke:.35}),
+};
+const COL=['top','hor','sunC','hs','hg','cC','cS'];
+export class Mood{
+  constructor(scene,w,post){this.w=w;this.post=post;this.hemi=new THREE.HemisphereLight(0xffffff,0x888888,1);scene.add(this.hemi);const s=this.sun=new THREE.DirectionalLight(0xffffff,1);s.castShadow=true;s.shadow.mapSize.set(2048,2048);const c=s.shadow.camera;c.left=c.bottom=-46;c.right=c.top=46;c.near=1;c.far=190;s.shadow.bias=-.0006;s.shadow.normalBias=.05;scene.add(s,s.target);scene.fog=new THREE.FogExp2(0xffffff,.004);this.scene=scene;this.cur=null;this.flash=0;this.phase=.3;this.storm=0}
+  norm(m){const o={...m};for(const k of COL)o[k]=new THREE.Color(m[k]);return o}
+  set(n,sec=0){const t=this.norm(MOODS[n]);this.name=n;if(!sec||!this.cur){this.cur=t;this.from=this.to=null;this.apply(this.cur);return}this.from=this.cur;this.to=t;this.k=0;this.sec=sec}
+  update(dt,p){if(this.to){this.k=Math.min(1,this.k+dt/this.sec);const e=smooth(this.k),a=this.from,b=this.to,o={};for(const q in b){if(COL.includes(q))o[q]=a[q].clone().lerp(b[q],e);else if(Array.isArray(b[q]))o[q]=b[q].map((v,i)=>lerp(a[q][i],v,e));else if(typeof b[q]==='number')o[q]=lerp(a[q]??0,b[q],e);else o[q]=b[q]}this.cur=o;if(this.k>=1){this.cur=b;this.to=null}this.apply(this.cur)}
+    this.flash*=Math.exp(-dt*5);if(this.storm&&Math.random()<dt*this.storm){this.flash=.6+Math.random()*.8;this.onFlash?.()}this.w.sm.uniforms.flash.value=this.flash;this.post.u.flash.value=this.flash*.10;const c=this.cur;this.hemi.intensity=c.hI+this.flash*2.2;
+    const d=this.dir;this.sun.position.set(p.x+d.x*90,p.y+d.y*90,p.z+d.z*90);this.sun.target.position.set(p.x,p.y,p.z);
+    const sn=46/1024;this.sun.target.position.x=Math.round(p.x/sn)*sn;this.sun.target.position.z=Math.round(p.z/sn)*sn;this.sun.position.x=this.sun.target.position.x+d.x*90;this.sun.position.z=this.sun.target.position.z+d.z*90}
+  apply(c){const w=this.w,sm=w.sm.uniforms,wm=w.wm.uniforms;const mEl=.62,mAz=-2.4,md=new THREE.Vector3(Math.sin(mAz)*Math.cos(mEl),Math.sin(mEl),Math.cos(mAz)*Math.cos(mEl));const sd=new THREE.Vector3(Math.sin(c.az)*Math.cos(c.el),Math.sin(c.el),Math.cos(c.az)*Math.cos(c.el));this.dir=c.moon>.5?md:sd;if(this.dir.y<.12)this.dir=this.dir.clone().setY(.12).normalize();
+    sm.top.value.copy(c.top);sm.hor.value.copy(c.hor);sm.sun.value.copy(sd);sm.sunC.value.copy(c.sunC).multiplyScalar(c.moon>.5?0:Math.min(1,c.sunI*.45));sm.moon.value.copy(md);sm.moonI.value=c.moonI*(1-clamp(c.cloud*1.6-1));sm.star.value=c.star;sm.cloud.value=c.cloud;sm.cloudC.value.copy(c.cC);sm.cloudS.value.copy(c.cS);sm.phase.value=this.phase;
+    const fog=c.hor.clone().lerp(c.top,.12);this.scene.fog.color.copy(fog);this.scene.fog.density=c.fogD;wm.top.value.copy(c.top);wm.hor.value.copy(c.hor);wm.fogC.value.copy(fog);wm.fogD.value=c.fogD;wm.sun.value.copy(this.dir);wm.sunC.value.copy(c.sunC).multiplyScalar(c.sunI*.35);wm.amb.value=c.amb;wm.mud.value=c.mud;
+    this.sun.color.copy(c.sunC);this.sun.intensity=c.sunI*(c.moon>.5?(.55+.75*this.phase):1);this.hemi.color.copy(c.hs);this.hemi.groundColor.copy(c.hg);this.hemi.intensity=c.hI;U.uWind.value=c.wind;U.uNight.value=c.night;U.uWet.value=c.wet;w.rm.uniforms.a.value=c.rain;w.rainMesh.visible=c.rain>.02;w.fm.uniforms.a.value=c.fly;w.km.uniforms.a.value=c.smoke;w.km.uniforms.col.value.copy(c.hor).lerp(new THREE.Color(.9,.9,.92),.35).multiplyScalar(.55+.45*c.amb);
+    const u=this.post.u;u.expo.value=c.expo;u.sat.value=c.sat;u.con.value=c.con;u.lift.value.set(...c.lift);u.gain.value.set(...c.gain);u.vig.value=c.vig;u.grain.value=c.grain;u.sepia.value=c.sepia;u.bloom.value=c.bloom}
+}

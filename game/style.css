@@ -1,0 +1,67 @@
+@font-face{font-family:"Old Standard TT";src:url(fonts/old-standard-tt-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Old Standard TT";src:url(fonts/old-standard-tt-vietnamese-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Old Standard TT";src:url(fonts/old-standard-tt-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Old Standard TT";src:url(fonts/old-standard-tt-vietnamese-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Patrick Hand";src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";src:url(fonts/patrick-hand-vietnamese-400-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/be-vietnam-pro-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/be-vietnam-pro-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Be Vietnam Pro";src:url(fonts/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+:root{--den:#14100c;--giay:#e9d9b2;--son:#c23a24;--rom:#e3b554;--muc:#2a1a10}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--den);color:var(--giay);color-scheme:dark;font:17px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;user-select:none}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud,#title,#load,.sheet,#map,#cal,#cred,#choice{position:fixed;inset:0}
+#hud{pointer-events:none}
+#obj{position:absolute;left:clamp(16px,3vw,40px);top:clamp(16px,3vh,34px);max-width:min(420px,60vw);font:24px/1.22 "Patrick Hand",cursive;color:#fff4d6;text-shadow:0 1px 3px #000c,0 0 14px #0009;transition:opacity .5s}
+#obj:empty{opacity:0}
+#cnt{position:absolute;right:clamp(16px,3vw,40px);top:clamp(16px,3vh,34px);font:26px/1.2 "Patrick Hand",cursive;color:var(--rom);text-shadow:0 1px 3px #000c;text-align:right;white-space:pre-line}
+#eyes{position:absolute;right:clamp(16px,3vw,40px);top:84px;display:flex;gap:14px}
+#eyes span{display:flex;gap:5px}#eyes i,#tEyes i{width:15px;height:9px;border-radius:50%;background:#ffce72;box-shadow:0 0 10px #ffb040;transition:opacity .8s}#eyes i.o{opacity:.14;box-shadow:none}
+#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff8;box-shadow:0 0 3px #000}
+#marks div{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;font:18px/1.1 "Patrick Hand",cursive;color:#fff2cc;text-shadow:0 1px 3px #000,0 0 8px #000}
+#marks div::before{content:"";display:block;width:13px;height:13px;margin:0 auto 5px;background:var(--son);border:2px solid #ffe7b0;transform:rotate(45deg)}
+#prompt{position:absolute;left:50%;top:61%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:#fff6de;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .15s;white-space:nowrap}
+#prompt.on{opacity:1}#prompt b{display:grid;place-items:center;width:34px;height:34px;background:var(--giay);color:var(--muc);border-radius:5px;text-shadow:none;box-shadow:0 3px 0 #8d7440}
+#prompt i{position:absolute;left:0;bottom:-10px;height:4px;background:var(--rom);width:0}
+#stam{position:absolute;left:50%;bottom:26px;width:180px;margin-left:-90px;height:4px;background:#0006;opacity:0;transition:opacity .4s}#stam i{display:block;height:100%;background:var(--giay)}
+#hid{position:absolute;inset:0;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 34% 15% at 50% 48%,#0000 60%,#120c06f2 78%,#0a0704 100%)}#hid.on{opacity:1}
+#bt,#bb{position:fixed;left:0;right:0;height:11.5vh;background:#000;transition:transform .8s cubic-bezier(.3,0,.1,1);pointer-events:none}#bt{top:0;transform:translateY(-101%)}#bb{bottom:0;transform:translateY(101%)}.bars #bt,.bars #bb{transform:none}
+#sub{position:fixed;left:0;right:0;bottom:12.8vh;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+#sub p{margin:0;max-width:820px;text-align:center;font-size:clamp(18px,1.55vw,25px);line-height:1.42;color:#fffaf0;text-shadow:0 1px 2px #000,0 0 10px #000,0 0 22px #000b;opacity:0;transition:opacity .18s}
+#sub p.on{opacity:1}#sub b{display:block;font-weight:600;font-size:.72em;color:var(--rom)}#sub .babi b,#sub .ba45 b{color:#ff9a6a}#sub .me{font-style:normal}#sub .me b{color:#bcd0d8}
+#toast{position:fixed;left:50%;top:19vh;transform:translateX(-50%);text-align:center;font:27px/1.25 "Patrick Hand",cursive;color:#ffeab6;text-shadow:0 1px 4px #000,0 0 14px #000;opacity:0;transition:opacity .5s;pointer-events:none}#toast.on{opacity:1}#toast small{display:block;font-size:20px;color:#efe0c0}
+#cap{position:fixed;inset:0;display:grid;place-items:center;text-align:center;font:clamp(24px,3vw,44px)/1.35 "Old Standard TT",serif;color:#f3e6c6;opacity:0;transition:opacity 1s;pointer-events:none;padding:0 8vw;white-space:pre-line}#cap.on{opacity:1}
+/* lịch bloc */
+#cal{display:grid;place-items:center;background:#0d0906;perspective:1400px}
+.pg{position:absolute;width:min(330px,44vh);aspect-ratio:.7;background:#f1e4c2;color:var(--muc);text-align:center;font-family:"Old Standard TT",serif;box-shadow:0 26px 60px #000b;transform-origin:50% 0;display:flex;flex-direction:column}
+.pg .t{background:var(--son);color:#fbeecb;padding:9px 0 7px;font-size:19px}.pg .n{flex:1;display:grid;place-items:center;font-size:min(178px,24vh);font-weight:700;line-height:.9;color:var(--son)}.pg .d{font-size:21px;font-weight:700}.pg .al{border-top:2px solid var(--muc);margin:9px 20px 0;padding:8px 0 4px;font-size:19px}.pg .q{font-style:normal;font-size:16px;line-height:1.3;padding:0 22px 16px;min-height:62px}
+.pg.x{animation:xe 1.05s cubic-bezier(.45,0,.8,.5) forwards}@keyframes xe{18%{transform:rotateX(-26deg) rotateZ(1deg)}100%{transform:translate(38vw,72vh) rotate(48deg) rotateX(50deg);opacity:0}}
+#cal h2{position:absolute;bottom:7vh;margin:0;font:400 clamp(28px,3.6vw,50px)/1.1 "Old Standard TT",serif;color:#f3e6c6;opacity:0;transition:opacity .9s}#cal h2.on{opacity:1}
+/* màn chính */
+#title{display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,7vw,120px);background:linear-gradient(90deg,#120b06e0,#120b0688 34%,#120b0600 62%)}
+#title h1{margin:0;font:700 clamp(84px,15vw,230px)/.86 "Old Standard TT",serif;color:#f6e2ae;letter-spacing:-.02em;text-shadow:0 6px 40px #0009}
+#tEyes{display:flex;gap:26px;margin:22px 0 10px 8px;height:14px}#tEyes span{display:flex;gap:7px}#tEyes i{animation:chop 5s infinite}@keyframes chop{0%,92%,100%{transform:none}95%{transform:scaleY(.08)}}
+#title .tag{margin:4px 0 26px 6px;font:clamp(20px,1.9vw,28px)/1.3 "Patrick Hand",cursive;color:#f1dfb6}
+#title nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+nav button,.sheet button,#enter,.choice button{all:unset;cursor:pointer;font:600 20px/1.3 "Be Vietnam Pro",sans-serif;color:#fbeecb;padding:9px 16px;border-radius:3px;box-sizing:border-box;min-height:44px}
+nav button:hover,nav button:focus-visible,.sheet button:hover,.sheet button:focus-visible,#enter:hover,#enter:focus-visible,.choice button:hover,.choice button:focus-visible{background:var(--son);color:#fff6dd}
+#title .foot{position:absolute;left:clamp(30px,7.4vw,126px);bottom:20px;font-size:14px;color:#d9c79c;margin:0;max-width:60vw}
+#load{display:grid;place-items:center;background:#120c07;transition:opacity 1s;z-index:9}#load .k{width:min(460px,86vw);text-align:center}#lt{font:28px/1.2 "Patrick Hand",cursive;margin:0 0 16px;color:var(--rom)}.bar{height:5px;background:#3a2a1a}.bar i{display:block;height:100%;width:0;background:var(--son);transition:width .3s}#load .n{font-size:14px;color:#b9a67e}#enter{background:var(--son);margin-top:8px;padding:12px 34px;text-align:center}
+.sheet{background:#120b06ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto;z-index:6}
+.sheet h2{font:700 clamp(30px,3.6vw,48px)/1.1 "Old Standard TT",serif;margin:0;color:#f6e2ae}
+.sheet p{margin:0;max-width:62ch;text-align:center;color:#dccaa0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,150px));gap:14px}
+.grid button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f1e4c2;color:var(--muc);aspect-ratio:.82;padding:0 6px 10px;text-align:center;overflow:hidden;font-size:15px;line-height:1.2}.grid button em{font:700 58px/1 "Old Standard TT",serif;color:var(--son)}.grid button::before{content:"Tháng Bảy";align-self:stretch;margin:0 -6px;background:var(--son);color:#fbeecb;font:14px/1.9 "Old Standard TT",serif}.grid button[disabled]{opacity:.28;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.set{display:grid;grid-template-columns:max-content minmax(0,260px);gap:12px 20px;align-items:center}.set label{text-align:right}input[type=range]{accent-color:var(--son);width:100%;height:30px}select{font:16px "Be Vietnam Pro",sans-serif;background:var(--giay);color:var(--muc);border:0;padding:8px;border-radius:3px}
+.keys{display:grid;grid-template-columns:max-content max-content;gap:4px 22px;font-size:16px;color:#ecdcb4}.keys b{color:var(--rom);font-weight:600;text-align:right}
+.choice{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:0 20px 24vh;z-index:5;background:linear-gradient(#0000 40%,#0009)}.choice p{font:clamp(24px,2.4vw,36px)/1.3 "Old Standard TT",serif;margin:0 0 6px;text-align:center;color:#fff2d2;text-shadow:0 2px 8px #000}.choice button{background:#1a110acc;border:2px solid #d9b46a;min-width:min(420px,84vw);text-align:center}
+#map{display:grid;place-items:center;align-content:center;background:#0d0906d0;z-index:4}#map canvas{max-width:92vw;max-height:84vh;box-shadow:0 20px 60px #000c}#map p{margin:10px 0 0;font:20px "Patrick Hand",cursive}
+#cred{background:#0d0906;overflow:hidden;z-index:3}#cred .r{position:absolute;left:0;right:0;top:100%;text-align:center;padding:0 24px;animation:cuon 46s linear forwards}@keyframes cuon{to{transform:translateY(calc(-100% - 100vh))}}#cred h2{font:700 60px/1 "Old Standard TT",serif;color:#f6e2ae;margin:0 0 40px}#cred h3{font:400 18px "Old Standard TT",serif;color:var(--rom);margin:34px 0 4px}#cred p{margin:2px auto;max-width:64ch}
+/* bản đồ hiện đại ở đoạn kết */
+#sat{position:fixed;inset:0;background:#0b0d10;z-index:3}#sat canvas{position:absolute;inset:0;width:100%;height:100%}#sat .s{position:absolute;left:24px;top:24px;background:#fff;color:#222;border-radius:26px;padding:11px 24px;font-size:16px;box-shadow:0 2px 10px #0006}#sat .z{position:absolute;right:24px;bottom:16vh;background:#fff;color:#444;border-radius:8px;font:600 22px/1 sans-serif;display:grid;box-shadow:0 2px 10px #0006}#sat .z b{padding:11px 15px}#sat .c{position:absolute;right:10px;bottom:13.4vh;font-size:13px;color:#fffb;background:#0007;padding:1px 6px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.grid button{font-size:13px}.grid button em{font-size:36px}#obj{font-size:20px}}
+@media(prefers-reduced-motion:reduce){#tEyes i{animation:none}}
