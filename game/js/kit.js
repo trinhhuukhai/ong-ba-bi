@@ -1,6 +1,6 @@
 // Đồ nghề dựng cảnh, dùng chung cho mọi ngày
 import * as THREE from '../vendor/three.module.js';
-import {SITE,loc} from './world.js';import * as L from './landmarks.js';import {P} from './prefabs.js';import {Geo} from './geo.js';import {canvasTex} from './textures.js';import {dist,clamp,angLerp} from './util.js';
+import {SITE,loc} from './world.js';import * as L from './landmarks.js';import {P} from './prefabs.js';import {Geo} from './geo.js';import * as D from './dodac.js';import {canvasTex} from './textures.js';import {dist,clamp,angLerp} from './util.js';
 export {THREE,SITE,loc,L,P,Geo,canvasTex,dist,clamp,angLerp};
 export const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const B=(x,z)=>loc(SITE.nhaBa,x,z);                       // toạ độ trong khuôn viên nhà bà
@@ -23,13 +23,14 @@ export async function lead(G,a,x,z,{sp=2.7,r=5.5,label,far=11,mark=true}={}){con
 export function mesh(G,g,c,x,y,z,o={}){const m=new THREE.Mesh(g,c.isMaterial?c:new THREE.MeshLambertMaterial({color:c,...o}));m.position.set(x,y,z);m.castShadow=true;G.scene.add(m);G.props.push(m);return m}
 export const build=fn=>()=>{const g=new Geo();fn(g);return g};
 export const giayKeo=build(g=>{g.box('do_',0,.012,0,.17,.012,.13,{ry:.4,col:1.25});g.box('do_',.05,.02,.03,.07,.02,.1,{ry:1.1,col:.8});g.box('daong',-.03,.012,-.02,.07,.05,.06,{ry:.8})});
-export const dep=build(g=>{g.box('xm',0,.01,0,.085,.022,.2,{ry:.3,col:[.5,.62,.8]});g.box('xm',0,.035,.02,.1,.014,.03,{ry:.3,col:[.35,.45,.62]})});
-export const nonLa=build(g=>{g.cyl('non',0,.02,0,.24,.015,.17,14)});
+export const dep=build(g=>D.depTre(g));
+export const nonLa=build(g=>D.nonLa(g));
 export const taiNai=build(g=>{g.box('vai',0,.16,0,.42,.3,.24,{col:[.55,.38,.3]})});
-export const chai=build(g=>{g.cyl('kinh',0,0,0,.04,.04,.18,8);g.cyl('kinh',0,.18,0,.04,.015,.08,8)});
+export const chai=build(g=>D.chaiDau(g));
+export const dongThoc=build(g=>D.dongThoc(g)),trongDung=build(g=>D.trongDung(g)),quaiBi=build(g=>D.quaiBi(g));
 export const longVit=build(g=>{for(let i=0;i<7;i++)g.box('voiTrang',Math.sin(i*2.1)*.07,.02+i*.008,Math.cos(i*1.7)*.07,.03,.012,.15,{ry:i*.9})});
 export const chum=P.chum,cayRom=P.cayRom;
-export const chumRong=build(g=>{for(const c of[1,.45]){const k=c<1?.93:1;g.cyl('sanh',0,0,0,.32*k,.5*k,.42,14,{cap:false,open:c<1,col:c});g.cyl('sanh',0,.42,0,.5*k,.34*k,.42,14,{cap:false,open:c<1,col:c})}g.cyl('sanh',0,.84,0,.34,.4,.08,14,{cap:false,open:true})});
+export const chumRong=build(g=>D.chum(g,0,0,0,1,{nuoc:false}));
 // vệt vôi trắng ngang cổng
 const voiTex=()=>canvasTex(256,48,(c,w,h)=>{for(let i=0;i<2600;i++){const y=h/2+(Math.random()+Math.random()+Math.random()-1.5)*h*.42,x=Math.random()*w;c.fillStyle=`rgba(255,253,244,${.25+Math.random()*.6})`;c.beginPath();c.arc(x,y,.6+Math.random()*2.3,0,7);c.fill()}});
 let VT;export function voi(G,x,z,ry,w=2.5,d=.46){VT??=voiTex();const m=mesh(G,new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:VT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),x,G.w.ground(x,z)+.025,z);m.rotation.y=ry;m.castShadow=false;m.receiveShadow=true;return m}

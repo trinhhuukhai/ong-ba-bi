@@ -206,7 +206,7 @@ d9_21:['truong','Bà Nhài! Mở cổng! Có người thấy nó vào nhà bà!'
 d9_22:['ba','Nhà này không có ai bắt trẻ con cả. Muốn vào thì bước qua tôi.'],
 d9_23:['ti','Các bác hỏi đi! Hỏi xem giấy kẹo màu đỏ là của ai!'],
 d9_24:['truong','Giấy kẹo đỏ. Nhà tôi… nhà tôi cũng nhặt được một tờ.'],
-d9_25:['babi','Đêm mai nước về. Nó chở bọn trẻ đi cũng đêm mai. Cửa lò có vôi, ông không bước qua được.'],
+d9_25:['babi','Nó giấu bọn trẻ dưới thuyền, trong bãi lau. Đêm mai nước to, nó phải đưa chúng về lò, đợi thuyền lớn. Mà cửa lò có vôi, ông không bước qua được.'],
 d9_26:['babi','Phải có một đứa trẻ con, gan bằng trời, ra xoá hộ ông.'],
 d9_27:['ti','Cháu sợ lắm.'],
 d9_28:['babi','Ông cũng sợ. Sợ thì cứ vừa sợ vừa đi, con ạ.'],

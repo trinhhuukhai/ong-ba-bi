@@ -1,28 +1,43 @@
 # Ông Ba Bị
 
-Game PC góc nhìn thứ nhất, lấy chuyện dọa trẻ con "ông ba bị chín quai mười hai con mắt". Bảy ngày ở một làng quê Bắc Bộ, tháng Tám năm 1989.
+Game PC góc nhìn thứ nhất, lấy chuyện dọa trẻ con "ông ba bị chín quai mười hai con mắt". Bảy ngày ở một làng quê Bắc Bộ, tháng Tám năm 1989. Có lồng tiếng, khớp khẩu hình, nhiều đoạn kết.
 
-**Trạng thái: đang làm.** Bản đồ, nhân vật, lời thoại và giọng đọc đã có. Phần chơi đang được viết.
+> ⚠️ `KICH_BAN.md` và `game/js/lines.js` tiết lộ toàn bộ cốt truyện. Muốn bị bất ngờ thì chơi trước.
 
-> ⚠️ `KICH_BAN.md` và `game/js/lines.js` tiết lộ toàn bộ cốt truyện.
+## Chơi
 
-## Chạy thử
+**Windows:** chạy `BaBi.exe` (dựng bằng `sh tools/exe/dung.sh dist`, cần Go). File chưa ký số nên Windows có thể hỏi: bấm **More info → Run anyway**.
 
-Game cần một máy chủ web nhỏ (không mở thẳng file `index.html` được):
+**Trình duyệt:** cần một máy chủ web nhỏ, không mở thẳng `index.html` được:
 
 ```bash
 python3 -m http.server 8000 --directory game
 ```
 
-Rồi mở `http://localhost:8000` bằng Chrome hoặc Edge.
+Rồi mở `http://localhost:8000` bằng Chrome hoặc Edge. Nên đeo tai nghe.
+
+| Phím | Việc |
+|---|---|
+| W A S D | Đi |
+| Shift | Chạy |
+| Ctrl hoặc C | Ngồi |
+| E | Nhặt, mở, nói chuyện |
+| Chuột phải hoặc V | Che ngọn đèn |
+| Khoảng trắng hoặc Enter | Qua câu thoại |
+| Esc | Tạm dừng, chỉnh âm thanh và đồ hoạ |
+
+Máy yếu thì vào Cài đặt, hạ mức đồ hoạ.
 
 ## Thư mục
 
 | Thư mục | Nội dung |
 |---|---|
 | `game/` | Game: Three.js, không cần bước build |
+| `game/nguoi/`, `game/vat/` | Người và con vật đã dựng xong |
 | `game/assets/` | Ảnh vẽ ngoài đã qua kiểm tra. Thiếu ảnh nào thì game dùng bản tự vẽ bằng mã |
 | `codex/` | Chỗ làm việc của Codex. Bắt đầu từ `codex/PROMPT_CODEX.md` |
+| `tools/nguoi/`, `tools/vat/` | Script Blender dựng người, trâu, gà, chó |
+| `tools/exe/` | Đóng gói cho Windows |
 | `tools/` | Script dựng bản đồ và giọng đọc |
 
 Nguồn dữ liệu và giấy phép: xem [NGUON.md](NGUON.md).

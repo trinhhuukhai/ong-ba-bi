@@ -1,5 +1,5 @@
 // Mẫu nhà, cây, đồ quê (đơn vị mét, mặt trước quay về +z)
-import {Geo} from './geo.js';import {rng} from './util.js';
+import {Geo} from './geo.js';import * as D from './dodac.js';import {rng} from './util.js';
 export const W0=9,D0=5;                       // cỡ gốc của nhà mẫu, khi đặt sẽ co giãn theo nhà thật
 export function nhaNgoi(tuong){const g=new Geo();
   g.box('gach',0,-.4,.35,9.5,.72,6.3,{col:.85,top:'san'});
@@ -22,7 +22,7 @@ export function nhaBang(){const g=new Geo();g.box('gach',0,-.4,.3,9.4,.75,6.2,{t
   for(const x of[-4.4,-1.5,1.5,4.4])g.box('voiTrang',x,.35,2.6,.26,3.05,.26,{s:3});return g}
 export function bep(){const g=new Geo();g.box('gach',0,-.4,0,5.4,2.5,3.4,{s:2,bot:.5});g.quad('go',[-.5,0,1.72],[.5,0,1.72],[.5,1.7,1.72],[-.5,1.7,1.72],{col:.5});g.gable('rom',6.4,4.8,1.95,3.5,{thick:.22,sag:.1});return g}
 export function cayRom(){const g=new Geo();g.cyl('go',0,0,0,.09,.06,4.1,5);g.cyl('rom',0,0,0,1.35,1.65,1.5,11,{bot:.6});g.cyl('rom',0,1.5,0,1.65,.16,2.0,11,{col:1.08});return g}
-export function chum(){const g=new Geo();g.cyl('sanh',0,0,0,.32,.5,.42,10,{cap:false});g.cyl('sanh',0,.42,0,.5,.34,.42,10,{cap:false});g.cyl('sanh',0,.84,0,.34,.4,.08,10,{cap:false,open:true});g.cyl('nuoc_',0,.72,0,.36,.36,.02,10);return g}
+export function chum(){return D.chum(new Geo())}
 export function tuongGach(kind){const g=new Geo(),m=kind?'daong':'gach';g.box(m,0,-.3,0,3.04,1.45,.24,{s:2,bot:.55});g.box('xm',0,1.13,0,3.04,.08,.34,{col:.75});if(!kind)g.box('voiVang',0,.1,0,3.03,.72,.26,{s:3,bot:.6,col:.9});return g}
 export function truCong(){const g=new Geo();for(const x of[-1.25,1.25]){g.box('gach',x,-.3,0,.42,2.3,.42,{bot:.55});g.box('xm',x,2,0,.56,.12,.56,{col:.8});g.cyl('xm',x,2.1,0,.18,.02,.34,6,{col:.8})}return g}
 export function hangRao(){const g=new Geo(),r=rng(4);for(let i=0;i<5;i++)g.card('bui',-1.2+i*.6,.62,(r()-.5)*.3,1.3,1.35,(r()-.5)*1.1,0,0,[-1.2+i*.6,.2,0],.85+r()*.3);return g}

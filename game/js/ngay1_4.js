@@ -1,5 +1,5 @@
 // Ngày 1 đến ngày 4. Kịch bản đầy đủ: KICH_BAN.md
-import {THREE,SITE,loc,L,V3,B,BH,ang,yaw,AM,scene,stand,hide,put,mv,step,lead,mesh,giayKeo,dep,nonLa,taiNai,chai,longVit,chumRong as chum,voi,voiCaLang,denNha,duoc,denTay,sang,toi,lai,near,cut,dist,clamp,angLerp,canvasTex} from './kit.js';
+import {dongThoc,THREE,SITE,loc,L,V3,B,BH,ang,yaw,AM,scene,stand,hide,put,mv,step,lead,mesh,giayKeo,dep,nonLa,taiNai,chai,longVit,chumRong as chum,voi,voiCaLang,denNha,duoc,denTay,sang,toi,lai,near,cut,dist,clamp,angLerp,canvasTex} from './kit.js';
 const by=SITE.nhaBa.ry;
 export const HTX=loc(SITE.htx,0,4.6),DA=[50,157];
 const xeKeo=(G,x,z,ry)=>G.item(L.xeKeo,x,z,undefined,ry);
@@ -118,7 +118,7 @@ export async function ngay4(G){const{C,w,snd,ui}=G,{ti,ba,truong,bi,co,trau,lang
   const hv=G.go(-20,100,7,'Về làng');hv.catch(()=>{});await G.until(()=>trau.p.x>-150||G.auto);await G.say('d4_08',null,{flat:1});await hv;G.ride=null;trau.fake=0;G.farMul=1;G.onTick=null;stand(G,truong,[-13,101.6],[-20,100]);stand(G,bi,[-12,98.8],[-20,100]);
   await G.cine(async()=>{ti.at(-15.4,100,ang(-15.4,100,-13,101.6));trau.at(-18.4,99,ang(-18.4,99,-10,100));bi.pose='wave';G.shot({from:[-7,2,106],to:[-8.6,1.8,104.6],at:[-15,1.1,100],fov:40,dur:5});await G.wait(1.5);bi.pose='idle';await G.talk([['d4_10',truong,ti]]);await toi(G,1)},{keep:true});G.endCine();
   // ---- chạy thóc
-  hide(G,'truong','bi','trau');for(const m of S)m.visible=false;scene(G,'giong','giong',null);snd.setMusic('duoi');put(G,B(0,4.4),B(0,10));stand(G,ba,B(-2.6,5),B(0,8));const H=[[-4.1,5.6],[-1.9,8.4],[1.6,6.1],[4.3,8],[-3.9,10],[3.2,10.3]].map(q=>{const a=B(...q),m=mesh(G,new THREE.SphereGeometry(.75,16,8,0,6.3,0,1.57).scale(1,.34,1),0xd9a63a,a[0],w.ground(...a),a[1]);const n=mesh(G,new THREE.CircleGeometry(1.15,18).rotateX(-1.57),0xb9965a,a[0],w.ground(...a)+.012,a[1]);return{p:a,m,n}});
+  hide(G,'truong','bi','trau');for(const m of S)m.visible=false;scene(G,'giong','giong',null);snd.setMusic('duoi');put(G,B(0,4.4),B(0,10));stand(G,ba,B(-2.6,5),B(0,8));const H=[[-4.1,5.6],[-1.9,8.4],[1.6,6.1],[4.3,8],[-3.9,10],[3.2,10.3]].map(q=>{const a=B(...q),m=G.item(dongThoc,a[0],a[1],undefined,a[0]*3);const n=new THREE.Object3D();return{p:a,m,n}});
   await G.cine(async()=>{const s=w.speakers[4];G.shot({from:[s[0]+7,1.7,s[1]+9],to:[s[0]+5,1.7,s[1]+7],at:[s[0],6.8,s[1]],fov:40,dur:9});await G.fade(0,.8);await G.say('d5_01',null,{flat:1});snd.play('sam',{vol:.6});await G.talk([['d5_02',ba,ti]])});
   let got=0,mang=null,T=58;const hien=B(-.4,3.1),lt=()=>ui.cnt(`Mưa tới sau ${Math.max(0,Math.ceil(T))} giây\nĐã cất ${got}/6 đống thóc`);ui.obj('Xúc từng đống thóc, bê vào hiên nhà');let dun=0;G.mood.set('baongay',55);
   const pick=H.map(h=>{const u=G.use(h.p,'Xúc thóc',{r:2,hold:.8});u.then(()=>{mang=h;h.m.visible=false;snd.play('thoc',{vol:.9});for(const x of pick)x.o.r=0;hv2.o.r=2.7;ui.obj('Bê vào hiên')},()=>{});return u});
