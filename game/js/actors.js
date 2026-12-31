@@ -1,5 +1,5 @@
 // Nhân vật: người, ông Ba Bị, trâu, gà, chó... dựng bằng khối, cử động bằng tay
-import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {coNguoi,dungNguoi,doiMat} from './nguoi.js';
+import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),cache={};const M=c=>cache[c]??=mat(c);
 const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,typeof m==='number'?M(m):m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
 // chi tròn hai đầu; đầu người thon cằm
@@ -25,9 +25,11 @@ export class Actor{
   // mặt mới: chuyển nét mặt, môi, mí, hướng nhìn
   matMoi(dt,t,m){const J=this.J,U=J.U,i={cuoi:1,so:2,buon:3}[this.expr]||0,k=clamp(dt*6),v=U.uM2.value,ng=this.loi?1:0;U.uK.value=Math.min(1,U.uK.value+dt*4.5);v.y=lerp(v.y,i===1?1-.35*m.mO.value:0,k);v.z=lerp(v.z,i===2?1:0,k);v.w=lerp(v.w,i===3?1:0,k);v.x=m.mB.value;U.uM1.value.set(m.mO.value,m.mR.value,m.mW.value,ng&&m.mO.value<.06?.7:0);
     const g=this.gz??={x:0,y:0,a:0,b:0,h:0};if((g.h-=dt)<0){g.h=.6+Math.random()*2.6;const q=Math.random()<.35?1:.25;g.a=(Math.random()-.5)*.34*q;g.b=(Math.random()-.5)*.12*q}let lx=g.a;if(this.look){const d=angLerp(0,Math.atan2(this.look.x-this.p.x,this.look.z-this.p.z)-this.yaw,1);lx=clamp(d-J.head.rotation.y,-.42,.42)+g.a*.3}g.x=lerp(g.x,lx,clamp(dt*18));g.y=lerp(g.y,g.b,clamp(dt*18));for(const o of J.mat)o.rotation.set(-g.y,g.x,0)}
+  // cầm đuốc hay đèn bão: trả hàm cho biết chỗ ngọn lửa
+  cam(kieu){const g=(kieu==='den'?camDen:camDuoc)(this);if(!g)return null;const v=new THREE.Vector3();return()=>{g.userData.t=this.T;this.g.updateWorldMatrix(true,false);return g.userData.n.getWorldPosition(v)}}
   show(v){this.g.visible=this.vis=v;return this}
   headPos(o=0){const v=new THREE.Vector3();if(this.J.dau){this.J.dau.getWorldPosition(v);v.y+=o;return v}this.J.head?this.J.head.getWorldPosition(v):v.copy(this.p);v.y+=.12+o;return v}
-  update(dt,t){if(!this.g.visible)return;const J=this.J;
+  update(dt,t){if(!this.g.visible)return;const J=this.J;this.T=(this.T||0)+dt;const cD=this.den&&this.T-this.den.userData.t<.25,cQ=this.que&&this.T-this.que.userData.t<.25;if(this.den)this.den.visible=!!cD;if(this.que)this.que.visible=!!cQ;
     if(this.path){const q=this.path[0],dx=q[0]-this.p.x,dz=q[1]-this.p.z,d=Math.hypot(dx,dz);if(d<Math.max(.12,this.spd*dt)){this.path.shift();if(!this.path.length){this.path=null;this.sp=0;const f=this.done;this.done=null;f?.()}}else{const s=Math.min(d,this.spd*dt);this.p.x+=dx/d*s;this.p.z+=dz/d*s;this.want=Math.atan2(dx,dz);this.sp=this.spd}}
     if(this.w&&this.fy===undefined){const y=this.w.ground(this.p.x,this.p.z);this.p.y=lerp(this.p.y,y,clamp(dt*10))}
     if(this.want!==undefined){this.yaw=angLerp(this.yaw,this.want,clamp(dt*7));this.g.rotation.y=this.yaw}
@@ -36,12 +38,13 @@ export class Actor{
     const T={hip:0,hy:.82,tor:this.bent,hx:-this.bent*.7,aL:0,aR:0,eL:-.12,eR:-.12,lL:0,lR:0,kL:0,kR:0,zL:-.08,zR:.08,hz:0,zE:0};
     if(mv){T.lL=s*amp;T.lR=-s*amp;T.kL=Math.max(0,-c)*amp*1.5;T.kR=Math.max(0,c)*amp*1.5;T.aL=-s*amp*.8;T.aR=s*amp*.8;T.hy=.82+Math.abs(c)*.025-.02;if(this.run){T.eL=T.eR=-1.5;T.tor+=.18}}
     else{const b=Math.sin(t*1.6+this.ph)*.012;T.tor+=b;switch(this.pose){case'sit':T.hy=.34;T.lL=T.lR=-1.45;T.kL=T.kR=1.5;if(J.moi){const[d,o,c]=J.dai,l=-Math.acos(clamp((J.hipY*.415-c-o)/d,-.75,.4));T.lL=T.lR=l;T.kL=T.kR=-l+.06}T.aL=T.aR=-.55;T.eL=T.eR=-.7;break;case'squat':T.hy=.38;T.lL=T.lR=-1.9;T.kL=T.kR=2.3;T.tor+=.35;T.aL=T.aR=-1.0;T.eL=T.eR=-.5;break;case'cover':T.aL=T.aR=-2.1;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35;T.hx=.25;T.tor+=.1;break;case'point':T.aR=-1.5;T.eR=0;break;case'wave':T.aR=-2.7;T.zR=.3+Math.sin(t*9)*.35;break;case'lie':break;case'hug':T.aL=T.aR=-1.2;T.eL=T.eR=-.8;T.zL=.3;T.zR=-.3;break;case'carry':T.aL=T.aR=-.9;T.eL=T.eR=-.9;break;case'cry':T.aL=T.aR=-1.9;T.eL=T.eR=-1.9;T.hx=.4+Math.sin(t*11)*.03;break;case'torch':T.aR=-1.5;T.eR=-1.0;break;case'fold':T.aL=T.aR=-.6;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35}}
-    if(J.moi&&!mv&&/cry|cover|hug|fold|carry|sit|squat/.test(this.pose)){const q={cry:.55,cover:.18,fold:.12,sit:.22,squat:.12}[this.pose]||.12;T.zL+=q;T.zR-=q;T.zE={cry:.42,cover:.3,hug:.25,fold:.3,sit:.2}[this.pose]||0;if(this.pose==='cry'){T.eL=T.eR=-1.6}}if(this.pose==='torch'){T.aR=-1.4;T.eR=-1.1}if(this.pose==='carry'){T.aL=T.aR=-.9;T.eL=T.eR=-.9}
+    if(J.moi&&!mv&&/cry|cover|hug|fold|carry|sit|squat/.test(this.pose)){const q={cry:.55,cover:.18,fold:.12,sit:.22,squat:.12}[this.pose]||.12;T.zL+=q;T.zR-=q;T.zE={cry:.42,cover:.3,hug:.25,fold:.3,sit:.2}[this.pose]||0;if(this.pose==='cry'){T.eL=T.eR=-1.6}}if(this.pose==='torch'||cQ){T.aR=-1.4;T.eR=-1.1;if(J.moi){T.aR=-1.0;T.eR=-1.3;T.zR=.42}}if(cD&&!/sit|squat/.test(this.pose)){T.aR=-.42;T.eR=-.62;T.zR=.05}if(this.pose==='carry'){T.aL=T.aR=-.9;T.eL=T.eR=-.9}
     if(J.mU||J.moi)this.mieng(dt,t);
     if(this.talk>0){this.talk-=dt;T.hx+=Math.sin(t*7.3)*.05;T.hz=Math.sin(t*3.1)*.05;if(this.pose==='idle'&&!mv){T.aR+=-.35+Math.sin(t*2.7)*.25;T.eR+=-.7+Math.sin(t*3.9)*.3}}
     const k=clamp(dt*(mv?16:7)),a=this.a;for(const q in T)a[q]=a[q]===undefined?T[q]:lerp(a[q],T[q],k);
     const N=J.moi,zo=N?.09:0;J.hip.position.y=N?a.hy/.82*J.hipY:a.hy;J.tor.rotation.x=a.tor;J.head.rotation.x=a.hx;J.head.rotation.z=a.hz;J.aL.rotation.set(a.aL,0,a.zL+zo);J.aR.rotation.set(a.aR,0,a.zR-zo);J.eL.rotation.x=a.eL;J.eR.rotation.x=a.eR;J.eL.rotation.z=a.zE;J.eR.rotation.z=-a.zE;J.lL.rotation.x=a.lL;J.lR.rotation.x=a.lR;J.kL.rotation.x=a.kL;J.kR.rotation.x=a.kR;if(N){const f=mv?.72:this.pose==='lie'?0:1;J.fL.rotation.x=this.pose==='lie'?.35:clamp(-(a.lL+a.kL)*f,-.75,.6);J.fR.rotation.x=this.pose==='lie'?.35:clamp(-(a.lR+a.kR)*f,-.75,.6);if(this.pose!=='sit'&&this.pose!=='lie'){const[d,o,c]=J.dai,ch=(l,k,g)=>{const q=l+k+g;return d*Math.cos(l)+o*Math.cos(l+k)+c*Math.cos(q)+Math.abs(Math.sin(q))*(q>0?.13:.05)*J.k};J.hip.position.y=Math.max(ch(a.lL,a.kL,J.fL.rotation.x),ch(a.lR,a.kR,J.fR.rotation.x))}}
     if(this.look){const d=angLerp(0,Math.atan2(this.look.x-this.p.x,this.look.z-this.p.z)-this.yaw,1);J.head.rotation.y=lerp(J.head.rotation.y,clamp(d,-1.1,1.1),clamp(dt*5))}else J.head.rotation.y=lerp(J.head.rotation.y,0,clamp(dt*4));
+    if(cD){this.den.rotation.x=-(a.aR+a.eR+a.tor);this.den.children[0].rotation.x=Math.sin(this.ph)*.08*(mv?1:.2)}
     this.extra?.(dt,t)}
 }
 // ---------- Ông Ba Bị

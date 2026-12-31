@@ -36,8 +36,8 @@ let VT;export function voi(G,x,z,ry,w=2.5,d=.46){VT??=voiTex();const m=mesh(G,ne
 export function voiCaLang(G,on=true){if(!G.voiM){VT??=voiTex();const l=G.w.kindsMap.truCong.list,m=G.voiM=new THREE.InstancedMesh(new THREE.PlaneGeometry(2.3,.46).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:VT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),l.length),o=new THREE.Object3D();const g=B(0,11.4);l.forEach((q,i)=>{const near=dist(q.x,q.z,g[0],g[1])<5;o.position.set(q.x,q.y+.03,q.z);o.rotation.y=q.ry;o.scale.setScalar(near?0:1);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;m.frustumCulled=false;G.scene.add(m)}G.voiM.visible=on}
 // đèn dầu trong nhà, đuốc trên tay
 export const denNha=G=>{const p=B(-1.62,1.3);return G.flame(p[0],G.w.ground(...p)+.92,p[1],.14,{I:5,r:9})};
-export const duoc=(G,a,s=.42,I=9)=>G.flame(0,0,0,s,{I,r:17,fol:()=>({x:a.p.x+Math.sin(a.yaw-.5)*.42,y:a.p.y+a.g.userData.h*1.02,z:a.p.z+Math.cos(a.yaw-.5)*.42})});
-export const denTay=(G,a,s=.13,I=5)=>G.flame(0,0,0,s,{I,r:13,fol:()=>({x:a.p.x+Math.sin(a.yaw+.45)*.62,y:a.p.y+.72,z:a.p.z+Math.cos(a.yaw+.45)*.62})});
+export const duoc=(G,a,s=.42,I=9)=>G.flame(0,0,0,s,{I,r:17,tay:1,fol:a.cam('duoc')||(()=>({x:a.p.x+Math.sin(a.yaw-.5)*.42,y:a.p.y+a.g.userData.h*1.02,z:a.p.z+Math.cos(a.yaw-.5)*.42}))});
+export const denTay=(G,a,s=.13,I=5)=>G.flame(0,0,0,s,{I,r:13,tay:1,fol:a.cam('den')||(()=>({x:a.p.x+Math.sin(a.yaw+.45)*.62,y:a.p.y+.72,z:a.p.z+Math.cos(a.yaw+.45)*.62}))});
 export async function sang(G,s=1.4){G.post.u.fade.value=1;await G.fade(0,s)}
 export async function toi(G,s=1.2,c){await G.fade(1,s,c)}
 // bị bắt mà không phải bởi Ông Ba Bị

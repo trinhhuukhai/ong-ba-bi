@@ -108,9 +108,9 @@ def khep_chan(V, goc=.055):
         n = s.lower(); U, A = tam_khop(V, n + '-upper-leg').astype(float), tam_khop(V, n + '-ankle').astype(float); R = xoay([0, 0, 1], -sg * goc); w = np.clip(h['dui' + s] + h['ong' + s] + h['chan' + s], 0, 1)[:, None]; P = (V - U) @ R.T + U; A2 = R @ (A - U) + U; wc = np.clip(h['chan' + s], 0, 1)[:, None]; Q = V - A + A2; O += (P - V) * (w - wc) + (Q - V) * wc
     return O
 
-def tha_ngon(V):
+def tha_ngon(V, G=None):
     """Ngón tay hơi co, khép tự nhiên (làm ở dáng gốc)."""
-    h = he_so(); O = V.astype(np.float64).copy(); G = {1: (4, 9, 10), 2: (10, 14, 8), 3: (13, 18, 10), 4: (17, 20, 12), 5: (19, 20, 12)}
+    h = he_so(); O = V.astype(np.float64).copy(); G = G or {1: (4, 9, 10), 2: (10, 14, 8), 3: (13, 18, 10), 4: (17, 20, 12), 5: (19, 20, 12)}
     for s, sg in (('L', 1), ('R', -1)):
         n = s.lower(); w0 = tam_khop(V, n + '-hand').astype(float); K = {f: [tam_khop(V, f'{n}-finger-{f}-{j}').astype(float) for j in range(1, 5)] for f in range(1, 6)}
         up = np.cross(K[2][0] - w0, K[5][0] - w0); up /= np.linalg.norm(up); up *= np.sign(up[1])   # lưng bàn tay

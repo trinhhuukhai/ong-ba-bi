@@ -1,0 +1,15 @@
+"""Hai bàn tay của Tí nhìn từ mắt mình: tay phải xách quai đèn, tay trái khum che gió. python tay.py <id> <thư mục game>"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, numpy as np
+sys.argv = [sys.argv[0], 'x'] + sys.argv[2:]
+from dung import *
+def dung_tay(ten, S, G, ft, st, pt, goc, noi, dac):
+    c = dict(NV['ti']); h = c.pop('h'); V = than(**c).astype(float); V *= h / np.ptp(V[:13380, 1]); he = he_so(); V2 = tha_ngon(V, G); n = S.lower(); w0 = tam_khop(V, n + '-hand'); K = {f: tam_khop(V, f'{n}-finger-{f}-1') for f in (2, 3, 5)}
+    f = K[3] - w0; f /= np.linalg.norm(f); up = np.cross(K[2] - w0, K[5] - w0); up *= np.sign(up[1]); up -= f * (up @ f); up /= np.linalg.norm(up); p = -up; s = K[2] - K[5]; s -= f * (s @ f) + p * (s @ p); s /= np.linalg.norm(s); A = np.stack([f, s, p], 1); ft, pt = np.array(ft, float), np.array(pt, float); ft /= np.linalg.norm(ft); pt -= ft * (pt @ ft); pt /= np.linalg.norm(pt); st = np.array(st, float); st -= ft * (st @ ft) + pt * (st @ pt); st /= np.linalg.norm(st); B = np.stack([ft, st, pt], 1); R = B @ A.T; print(ten, 'det', np.linalg.det(R))
+    w = he['cang' + S][:13380]; T = tam_giac([F0[i] for i in G0['body']]); tt_ = (V2[:13380] - w0) @ -f; T = T[(w[T] > .02).all(1) & (tt_[T] < .125).all(1)]; H = he['ngon' + S]; tam = lambda k: (V2[:13380] * H[k][:13380, None]).sum(0) / H[k][:13380].sum()
+    C0 = np.mean([tam((q - 1) * 3 + j) for q in (2, 3, 4, 5) for j in (0, 1, 2)], 0) if goc == 'nam' else np.mean([K[2], K[5], w0], 0); P = (V2[:13380] - C0) @ R.T + np.array(noi); m = gon(mon('tay', 'da', P, T, 'hip')); r = max(bien(m['T']), key=len); q = m['P'][r]; c0 = q.mean(0); d = -ft; k_ = len(r); n0 = len(m['P']); L = [q]
+    for t, g_ in ((.03, 1.02), (.10, 1.10), (.20, 1.2), (.42, 1.3)): u = (q - c0) @ d; L.append(c0 + ((q - c0) - u[:, None] * d) * g_ + d * (t + u[:, None] * max(0, 1 - t * 9)))
+    Pn = np.vstack(L); Tn = np.array([t for i in range(4) for j in range(k_) for t in ((n0 + i * k_ + j, n0 + i * k_ + (j + 1) % k_, n0 + (i + 1) * k_ + (j + 1) % k_), (n0 + i * k_ + j, n0 + (i + 1) * k_ + (j + 1) % k_, n0 + (i + 1) * k_ + j))]); nn = np.cross(Pn[Tn[:, 1] - n0] - Pn[Tn[:, 0] - n0], Pn[Tn[:, 2] - n0] - Pn[Tn[:, 0] - n0]); cc = Pn[Tn - n0].mean(1); hh = cc - c0; hh -= (hh @ d)[:, None] * d; Tn = Tn[:, [0, 2, 1]] if (nn * hh).sum() < 0 else Tn
+    m = mon('tay', 'da', np.vstack([m['P'], Pn]), np.vstack([m['T'], Tn]), 'hip'); N = phap(m['P'], m['T']); N[n0:n0 + k_] = N[r] = dv(N[r] + N[n0:n0 + k_]); m['N'] = N; ao_khe([m], Tia((m['P'], m['T'])), 60, .06, .9); X = {k: [0, 0, 0] for k in XUONG}; xuat(ten, [m], X, h, np.array([0xc4, 0x90, 0x62]), dict(e=[0, 0, 0], k=1., ball={g: (np.zeros(3), .01, .01, [0, 0]) for g in 'lr'}), 'ti', None)
+dung_tay('tay', 'R', {1: (18, 30, 28), 2: (58, 78, 42), 3: (62, 82, 44), 4: (64, 84, 46), 5: (66, 82, 46)}, (0, -.12, -1), (-1, 0, 0), (0, -1, 0), 'nam', (0, .152, 0), 1)
+dung_tay('tayche', 'L', {1: (0, 8, 10), 2: (16, 18, 12), 3: (18, 20, 12), 4: (20, 22, 14), 5: (22, 22, 14)}, (0, 1, -.25), (0, 0, 1), (1, 0, 0), 'mo', (0, 0, 0), 1)
