@@ -17,7 +17,8 @@ export const MOODS={
   xua:S({top:0x7c776a,hor:0xc8bc9c,sunC:0xffe6b4,sunI:1.2,az:-1.5,el:.32,hs:0xb8b09c,hg:0x6a5c44,hI:.85,cloud:.85,cC:0xc8bea6,cS:0x7e7868,fogD:.013,wind:.5,smoke:0,night:0,sat:.35,con:1.12,sepia:.72,vig:.55,grain:.06,expo:.95,bloom:.6}),
   xuadem:S({top:0x14161c,hor:0x3a3a3c,sunC:0xb8bcc4,sunI:.55,moon:1,hs:0x54585c,hg:0x26241f,hI:.5,star:.7,moonI:1,cC:0x3a3a3c,cS:0x121214,fogD:.016,wind:.6,smoke:0,night:0,sat:.3,con:1.12,sepia:.6,vig:.66,grain:.06,expo:1.6,bloom:.8,amb:.16}),
   binhminh:S({top:0x5a86b4,hor:0xffc684,sunC:0xffb868,sunI:2.6,az:1.55,el:.13,hs:0xc8c4d0,hg:0x7a6a50,hI:1.05,cloud:.5,cC:0xffe0b4,cS:0xc08a80,fogD:.0065,wind:.25,wet:.7,smoke:.1,gain:[1.06,1,.93],mud:1}),
-  aerial:S({top:0x6aa0c4,hor:0xf8d49a,sunC:0xffd48a,sunI:3,az:1.9,el:.34,hI:1.2,fogD:.0010,smoke:.35}),
+  aerial:S({top:0x6aa0c4,hor:0xf8d49a,sunC:0xffd48a,sunI:3,az:1.9,el:.34,hI:1.2,fogD:.00062,smoke:.35}),
+  vetinh:S({top:0x9ab4c0,hor:0xb8c4c0,sunC:0xfff0d8,sunI:2.6,az:2.3,el:.85,hs:0xd0dce4,hI:1.3,fogD:.00012,smoke:0,sat:.9,vig:.12,grain:.02,bloom:.2,expo:.92}),
 };
 const COL=['top','hor','sunC','hs','hg','cC','cS'];
 export class Mood{

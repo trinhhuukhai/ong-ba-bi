@@ -42,7 +42,7 @@ const t0=a=>a.talk;
 export class Actor{
   constructor(G,J,o){this.g=G;this.J=J;this.o=o;this.pose=o.pose||'idle';this.ph=Math.random()*6;this.sp=0;this.path=null;this.talk=0;this.bent=0;this.yaw=0;this.a={};this.vis=true}
   get p(){return this.g.position}
-  at(x,z,ry=0,y){this.g.position.set(x,y??(this.w?this.w.ground(x,z):0),z);this.yaw=this.g.rotation.y=ry;this.fy=y;this.path=null;this.sp=0;return this}
+  at(x,z,ry=0,y){this.g.position.set(x,y??(this.w?this.w.ground(x,z):0),z);this.yaw=this.g.rotation.y=ry;this.fy=y;this.path=null;this.sp=0;this.want=undefined;this.g.rotation.order='YXZ';this.g.rotation.x=this.g.rotation.z=0;return this}
   face(x,z){this.want=Math.atan2(x-this.p.x,z-this.p.z);return this}
   walk(pts,speed=1.4,run=false){this.path=pts.map(p=>[...p]);this.spd=speed;this.run=run;this.fy=undefined;return new Promise(r=>this.done=r)}
   stop(){this.path=null;this.sp=0;this.done?.();this.done=null}
@@ -77,7 +77,8 @@ export function baBi(mats,young=false){const A=person({h:young?1.74:1.98,skin:yo
   const sack=(x,y,z,ry)=>{const S=new THREE.Group();S.position.set(x,y,z);S.rotation.y=ry;const g=new THREE.SphereGeometry(.33,14,12);const p=g.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i);const q=1+.12*Math.sin(p.getX(i)*14+z*9)*Math.cos(p.getZ(i)*11);p.setXYZ(i,p.getX(i)*q*(yy>.18?.72:1),yy*1.24,p.getZ(i)*q*.92*(yy>.18?.72:1))}g.computeVertexNormals();const b=new THREE.Mesh(g,coi);b.castShadow=true;S.add(b);S.add(mesh(new THREE.TorusGeometry(.17,.035,6,14).rotateX(1.57),mat(0x7a5c34),0,.38,0));
     for(let i=0;i<3;i++){const t=new THREE.TorusGeometry(.2,.014,5,14,Math.PI);const q=mesh(t,mat(0x8e6c3c),0,.38,0);q.rotation.y=i*1.05;S.add(q)}
     for(let c=0;c<2;c++)for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.021,8,6),new THREE.MeshBasicMaterial({color:0x000000}));e.scale.set(1.35,1,.5);const a=(c?.5:-.42)+s*.13;e.position.set(Math.sin(a)*.325,.05+c*.1,Math.cos(a)*.312);S.add(e);A.eyes.push(e)}
-    J.tor.add(S);A.sacks.push(S);return S};
+    S.ry0=ry;J.tor.add(S);A.sacks.push(S);return S};
+  A.truoc=v=>{A.sacks[0].rotation.y=v?-.75:A.sacks[0].ry0;A.sacks[1].rotation.y=v?.75:A.sacks[1].ry0};   // xoay bị cho mắt nhìn ra trước
   sack(-.42,.12,-.18,-1.9);sack(.42,.12,-.18,1.9);sack(0,.3,-.42,3.14);
   for(const s of[-1,1]){const t=mesh(new THREE.TorusGeometry(.3,.02,5,18).scale(1,1.1,.75),mat(0x8e6c3c),s*.06,.3,0);t.rotation.set(0,1.57,s*.5);J.tor.add(t)}
   const st=mesh(cap(.02,.026,1.75,6),0x4c3a24,0,.62,.06);J.eR.add(st);st.position.set(0,-.27,.04);st.geometry.translate(0,.75,0);A.stick=st;
