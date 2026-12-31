@@ -4,7 +4,7 @@ import {World,U,SITE,loc} from './world.js';import {Post} from './post.js';impor
 import {clamp,lerp,smooth,dist,angLerp,hash} from './util.js';
 export class Cancel extends Error{}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-export const MARBLES=[[36,155],[84.5,163],[56,-108],[-3,-228],[-259,198],[-336,131],[167,-262],[226,241],[112,190],[-12.5,-17],[-386,158],[78,66]];
+export const MARBLES=[[34.2,156.9],[84.5,163],[56,-108],[-3,-228],[-257.2,198],[-336,131],[167,-262],[225.9,244.5],[112,190],[-12.5,-17],[-386,158],[78,66]];
 export class Game{
   constructor(cv,ui,o={}){this.ui=ui;this.o=o;this.q=o.q??1;this.auto=false;const r=this.r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.toneMapping=THREE.NoToneMapping;r.info.autoReset=true;
     this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(66,1.7,.06,900);this.scene.add(this.cam);this.post=new Post(r,this.q);this.snd=new Snd();this.p={x:88,z:80,y:0,yaw:0,pitch:0,h:1.1,vy:0,sp:0,tired:0,bob:0,crouch:0,run:3.0,walk:3.0};this.keys={};this.actors=[];this.tasks=[];this.uses=[];this.props=[];this.lampsDyn=[];this.hunters=[];this.runId=0;this.sub=0;this.mode='menu';this.t=0;this.sens=1;this.count={caught:0};this.marbles=new Set();this.fear=0;this.paused=false;this.shake=0;this.eyeH=1.1;this.flameT=this.flameTex();this.gl=canvasTex(64,64,g=>{const a=g.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'rgba(255,255,255,1)');a.addColorStop(.35,'rgba(255,255,255,.35)');a.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=a;g.fillRect(0,0,64,64)})}
