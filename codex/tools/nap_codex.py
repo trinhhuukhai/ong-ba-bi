@@ -16,6 +16,7 @@ KE=[('1','tex',n,'lap',None) for n in LAP]+[('1','tex',n,'la',None) for n in LA]
  +[('2A','face',n,'mat',None) for n in MAT]+[('2A','toc',n,'ngang',None) for n in G('den chay bac')]\
  +[('2A','toc','mai_'+n,'la',(1024,512)) for n in G('ti him teo bi suu lam ban ba babi dl nhai')]+[('2A','toc','rau_'+n,'la',(512,1024)) for n in G('lang babi')]\
  +[('2A','da',n,'lap',None) for n in G('tre gia')]\
+ +[('2D','face',f'{n}_{e}','mat',None) for n in G('ban dl dn co nhai') for e in G('cuoi so buon')]+[('2D','face',f'khach_{e}','mat',None) for e in G('thuong cuoi so buon')]\
  +[('2C','troi',n,'troi',(2048,1024)) for n in TROI]+[('2C','anhsang',n,'tranh',(1536,864)) for n in G('sang trua chieu hoanghon dem binhminh trongnha matnguoi')]\
  +[('2B','vai',n,'lap',None) for n in VAI]\
  +[('2B','do',n,'la',None) for n in G('nonLa nonLa_trong nonMe depNhua guoc depLop')]+[('2B','do',n,'lap',None) for n in G('muCoi muVai khanDo khanNhung')]\

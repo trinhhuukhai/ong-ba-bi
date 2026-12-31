@@ -7,6 +7,7 @@ Làm từ trên xuống. **Không cần chờ Claude duyệt giữa các phần*
 | Thứ tự | Việc | Số lượng | Nhánh |
 |---|---|---|---|
 | 1 | PHẦN 2B bản mới: vải, mũ dép, lọn tóc, con ngươi | 37 ảnh | `codex/phan-2b-vai` |
+| 1b | PHẦN 2D (mới): nét mặt còn thiếu | 19 ảnh | `codex/phan-2d-net-mat` |
 | 2 | PHẦN 2C: bầu trời và ảnh mẫu ánh sáng | 18 ảnh | `codex/phan-2c-troi` |
 | 3 | PHẦN 5 đợt 1 và 2: con vật, cây (Blender) | 17 mô hình | `codex/phan-5-con-vat`, `codex/phan-5-cay` |
 | 4 | PHẦN 3: vật dụng | 36 ảnh | `codex/phan-3-vat-dung` |
@@ -17,6 +18,8 @@ Hai phần đã đổi so với bản trước, đọc lại trong `PROMPT_CODEX
 
 - **PHẦN 2B**: bỏ ảnh thân áo, tay áo, ống quần. Claude đang dựng người bằng Blender, quần áo cắt may và cho rơi bằng mô phỏng vải nên đã có nếp gấp thật. Giờ chỉ cần tấm vải phẳng, nối liền bốn mép.
 - **PHẦN 5**: Codex không làm người. Làm trâu, gà, chó, cây, đồ đạc. Có công cụ kiểm tra mới `tools/kiem_glb.py`.
+
+- **PHẦN 2D** (thêm 1/1/2027): 17 người đã dựng xong bằng Blender và đang ở trên `main`, mặt nắn theo đúng ảnh Codex vẽ. Năm người mới có ảnh `thuong`, cần thêm cười, sợ, buồn. Có thêm một khuôn mặt mới.
 
 Ảnh mẫu ánh sáng cho PHẦN 2C đã có đủ 8 tấm trong `ref/anhsang/`.
 
@@ -43,7 +46,8 @@ Nhận đủ 26/26, đã dùng trong game. Không phải vẽ lại file nào.
 | Chất liệu, lá | `tex/` | Rồi, đủ 26 ảnh |
 | Khuôn mặt, tóc, da | `face/`, `toc/`, `da/` | Rồi, đủ 63 ảnh |
 | Mũ, nón, khăn | `do/` | Rồi, có ảnh là hiện |
-| Vải | `vai/` | Đang nối cùng người dựng bằng Blender |
+| Vải | `vai/` | Rồi, có ảnh là áo quần đổi theo ngay. Hiện dùng vải vẽ tạm bằng mã |
+| Lọn tóc, con ngươi | `toc/the_*`, `da/mongmat_*` | Rồi, có ảnh là hiện. Hiện dùng bản vẽ tạm |
 | Bầu trời | `troi/` | Rồi, có ảnh là hiện |
 | Ảnh mẫu ánh sáng | `anhsang/` | Không vào game, Claude dùng để đo màu |
 | Vật dụng, cận cảnh, tranh | `do/`, `canh/`, `art/` | Công cụ kiểm tra đã nhận, Claude đang nối |

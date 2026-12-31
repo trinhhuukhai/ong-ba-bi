@@ -54,6 +54,23 @@ Nếu không đẩy lên GitHub được: nén `out/` và `BAO_CAO.md` lại, ch
 
 ---
 
+## PHẦN 2D (thêm 1/1/2027): Nét mặt còn thiếu, 19 ảnh
+
+```text
+Người trong game giờ dựng bằng Blender: đầu 3D nắn theo từng ảnh mặt, game trộn từ ảnh thường sang ảnh cười, sợ, buồn. Năm người mới có ảnh thuong nên mặt họ đứng im khi vui hay sợ. Cần thêm biểu cảm cho họ, và một người đàn ông mới.
+
+Quy cách y hệt mục B của PHẦN 2A: 1024x1024, da phủ kín khung, hai mắt (38%, 48%) và (62%, 48%), khe môi ngang 69%, miệng khép, bốn mép chuyển êm về mã màu da.
+
+A. SỬA TỪ ẢNH thuong ĐÃ GIAO, giữ nguyên lỗ chân lông, nốt ruồi, nếp nhăn -> out/face/<tên>_<biểu cảm>.png
+   Mỗi người ba ảnh: cuoi, so, buon. Tên: ban #cf9c70, dl #b07848, dn #c49268, co #9c7c60, nhai #b48a64
+   co và nhai là hai đứa trẻ đói: cười phải gượng và mệt, buồn thì lặng, không khóc nhè.
+
+B. NGƯỜI MỚI -> out/face/khach_thuong.png, khach_cuoi.png, khach_so.png, khach_buon.png. Da #a87248
+   Đàn ông nông dân Bắc Bộ khoảng 30 tuổi, năm đói. Gầy, má hóp, gò má cao, râu lún phún vài ngày, mắt to sâu và hiền, quầng mắt tối vì thiếu ngủ. Không giống dl hay lam. Người xem phải thấy thương trước khi thấy sợ.
+
+TỰ KIỂM TRA: python3 codex/tools/nap_codex.py out. Ghép bốn biểu cảm của mỗi người thành một hàng rồi mở xem.
+```
+
 ## PHẦN 2C: Bầu trời và ánh sáng (làm ngay sau 2A)
 
 Game đã tự tính bóng nắng, tia nắng xuyên sương, xoá phông. Còn thiếu bầu trời thật và ảnh mẫu để chỉnh màu.
