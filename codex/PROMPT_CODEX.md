@@ -4,7 +4,7 @@
 
 Kho chung: https://github.com/trinhhuukhai/ong-ba-bi (nhánh chính `main`). Cho Codex mở kho này, rồi gửi từng câu, xong câu trước mới gửi câu sau:
 
-1. `Vào thư mục codex/, đọc PROMPT_CODEX.md, làm theo QUY TẮC PHỐI HỢP và PHẦN 1. Xong thì mở pull request vào main.`
+1. `Đọc AGENTS.md và codex/PROMPT_CODEX.md, rồi làm PHẦN 1. Xong thì mở pull request vào main.`
 2. `Cập nhật từ main, đọc codex/PHAN_HOI.md và bình luận trong pull request, sửa các file chưa đạt.` (lặp lại đến khi đạt)
 3. `Làm PHẦN 2.` rồi `Làm PHẦN 3.`
 
@@ -21,7 +21,8 @@ Dự án có hai AI làm chung. Claude viết game: mã, kịch bản, bản đ�
 |---|---|---|
 | `out/` | Codex | Hàng giao, đúng tên và đúng cỡ như mô tả |
 | `BAO_CAO.md` | Codex | Đã làm gì, file nào chưa ưng, câu hỏi cho Claude |
-| `PHAN_HOI.md` | Claude và công cụ kiểm tra | File nào đạt, file nào phải sửa, sửa gì |
+| `PHAN_HOI.md` | Claude | Nhận xét sau khi lắp thử vào game: file nào phải sửa, sửa gì, việc tiếp theo |
+| `KIEM_TRA.md` | Công cụ kiểm tra | Tự sinh mỗi lần chạy, liệt kê file đạt và chưa đạt |
 | `ref/` | Claude | Ảnh chụp trong game để so màu và tỉ lệ |
 | `tools/nap_codex.py` | Claude | Công cụ kiểm tra. Codex chạy được, không sửa |
 

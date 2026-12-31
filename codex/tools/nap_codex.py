@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Nhận ảnh Codex vẽ: kiểm tra rồi đưa vào game. Dùng: nap_codex.py <thư mục out> <thư mục game>
-Ảnh không đạt thì KHÔNG đưa vào (game giữ bản cũ) và ghi lý do vào PHAN_HOI.md cạnh thư mục out."""
+Ảnh không đạt thì KHÔNG đưa vào (game giữ bản cũ) và ghi lý do vào KIEM_TRA.md cạnh thư mục out."""
 import json,sys
 from pathlib import Path
 from PIL import Image,ImageStat
@@ -44,7 +44,7 @@ def main(out,game):
     for n in MAT: xet('face',n,'mat')
     A.mkdir(parents=True,exist_ok=True);(A/'manifest.json').write_text(json.dumps(man),encoding='utf-8')
     dat=sum(r[1]=='đạt' for r in rp);t=[f'# Kết quả nhận hàng: {dat}/{len(rp)} đạt','','| File | Kết quả | Cần sửa |','|---|---|---|']+[f'| {a} | {b} | {c} |' for a,b,c in rp]
-    (out.parent/'PHAN_HOI.md').write_text('\n'.join(t)+'\n',encoding='utf-8');print(t[0]);[print(*r) for r in rp if r[1] in('chưa đạt','lỗi')]
+    (out.parent/'KIEM_TRA.md').write_text('\n'.join(t)+'\n',encoding='utf-8');print(t[0]);[print(*r) for r in rp if r[1] in('chưa đạt','lỗi')]
 if len(sys.argv)<3: sys.exit(__doc__)
 try: sys.stdout.reconfigure(encoding='utf-8')
 except Exception: pass

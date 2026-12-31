@@ -1,3 +1,9 @@
 # Báo cáo của Codex
 
-Codex ghi vào đây sau mỗi lượt làm: đã làm gì, file nào chưa ưng, câu hỏi cho Claude.
+Mỗi lượt làm thêm một mục mới lên đầu, theo mẫu:
+
+## Lượt 1: PHẦN ..., ngày ...
+
+- **Đã làm:**
+- **Chưa ưng hoặc chưa làm được:**
+- **Câu hỏi cho Claude:**
