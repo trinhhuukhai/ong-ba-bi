@@ -34,7 +34,7 @@ export class Post{
         float ca=(.0006+.0045*fear)*r;vec3 s=vec3(texture2D(t,p+c*ca).r,texture2D(t,p).g,texture2D(t,p-c*ca).b);float dk=0.;if(dofK>0.){vec4 f=texture2D(dofT,p);dk=f.a;s=mix(s,f.rgb,dk);}
         float z=ld(p);float l0=max(s.r,max(s.g,s.b));float ao=mix(1.,texture2D(aoT,p).r,aoK*exp(-z*fogD*1.6));s*=mix(vec3(1.),mix(vec3(ao),vec3(1.),vec3(.10,.04,0.)*(1.-ao)),1.-smoothstep(.7,1.6,l0)*.7);
         // nắng nhuộm vào hơi sương theo hướng nhìn
-        vec3 vd=normalize(iv*vec3((p*2.-1.)*tan,-1.));float mu=max(dot(vd,sunD),0.);float fg=1.-exp(-fogD*fogD*z*z*1.0);float far=1.-exp(-z*fogD*.55);s+=rayC*(pow(mu,7.)*.34+pow(mu,2.)*.05)*max(fg,far*.6)*step(z,700.);s+=rayC*texture2D(rayT,p).r*rayK;
+        vec3 vd=normalize(iv*vec3((p*2.-1.)*tan,-1.));float mu=max(dot(vd,sunD),0.);float fg=1.-exp(-fogD*fogD*z*z*1.0);float far=1.-exp(-z*fogD*.55);s+=rayC*(pow(mu,7.)*.34+pow(mu,2.)*.05)*max(fg,far*.6)*step(z,700.);s+=rayC*texture2D(rayT,p).r*rayK*mix(.22,1.,smoothstep(1.5,22.,z));
         vec3 g=texture2D(b,p).rgb,g2=texture2D(b2,p).rgb;s=mix(s,g,clamp(blur,0.,.97));s+=(g*.55+g2*.75)*bloom;s+=flash*vec3(.75,.82,1.);
         s=agx(s*expo*1.75);float l=dot(s,vec3(.299,.587,.114));s=mix(vec3(l),s,sat*(1.-fear*.35));s=(s-.5)*con+.5;s=s*gain+lift*(1.-s);s=mix(s,vec3(l*1.06+.03,l*.88+.02,l*.66+.005),sepia);
         s*=1.-smoothstep(.28,1.05,r)*(vig*.72+fear*.45);float gr=h(floor(u*vec2(asp,1.)*900.)/900.)+h(floor(u*vec2(asp,1.)*620.)/620.+3.)-1.;s+=gr*.5*(grain+sepia*.05)*(1.-l*.6);

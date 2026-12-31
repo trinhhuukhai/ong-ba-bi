@@ -23,7 +23,7 @@ export class Actor{
     const k=clamp(dt*30);U.mO.value=lerp(U.mO.value,O,k);U.mR.value=lerp(U.mR.value,R,k);U.mW.value=lerp(U.mW.value,W+(this.expr==='cuoi'?.55:0),k);if(this.J.rau)this.J.rau.position.y=-U.mO.value*.009;
     this.chop=(this.chop??Math.random()*3)-dt;if(this.chop<-.17)this.chop=(Math.random()<.18?.12:1.6)+Math.random()*3.4;const b=this.nham?1:this.chop<0?Math.sin(clamp(-this.chop/.17)*Math.PI):0;U.mB.value=this.nham?lerp(U.mB.value,1,clamp(dt*6)):Math.min(1,b*1.25)}
   show(v){this.g.visible=this.vis=v;return this}
-  headPos(o=0){const v=new THREE.Vector3();this.J.head?this.J.head.getWorldPosition(v):v.copy(this.p);v.y+=.12+o;return v}
+  headPos(o=0){const v=new THREE.Vector3();if(this.J.dau){this.J.dau.getWorldPosition(v);v.y+=o;return v}this.J.head?this.J.head.getWorldPosition(v):v.copy(this.p);v.y+=.12+o;return v}
   update(dt,t){if(!this.g.visible)return;const J=this.J;
     if(this.path){const q=this.path[0],dx=q[0]-this.p.x,dz=q[1]-this.p.z,d=Math.hypot(dx,dz);if(d<Math.max(.12,this.spd*dt)){this.path.shift();if(!this.path.length){this.path=null;this.sp=0;const f=this.done;this.done=null;f?.()}}else{const s=Math.min(d,this.spd*dt);this.p.x+=dx/d*s;this.p.z+=dz/d*s;this.want=Math.atan2(dx,dz);this.sp=this.spd}}
     if(this.w&&this.fy===undefined){const y=this.w.ground(this.p.x,this.p.z);this.p.y=lerp(this.p.y,y,clamp(dt*10))}
@@ -44,7 +44,7 @@ export class Actor{
 // ---------- Ông Ba Bị
 export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',mai:young?'lam':'babi',h:young?1.74:1.98,skin:young?0xa87248:0x8a6a4e,top:young?0x54402e:0x352a20,pants:0x28201a,xan:true,sleeve:true,thin:true,male:true,va:5,crop:young,lui:true,face:young?{sad:true,mustache:true}:{age:1,sad:true,blush:false},hair:young?0x1a1410:0xc4beb0,rau:0xc4beb0,rauDai:.3,beard:!young,seed:17});const plain=m=>{const c=m.clone();c.vertexColors=false;c.onBeforeCompile=m.onBeforeCompile;return c};mats={...mats,toi:plain(mats.toi),coi:plain(mats.coi)};mats.toi.side=THREE.DoubleSide;const J=A.J,G=A.g;A.bent=young?.12:.34;A.eyes=[];
   if(!young){// áo tơi lá, nón mê
-    for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(.2+i*.05,.42+i*.07,.62+i*.16,16,1,true);const m=new THREE.Mesh(g,mats.toi);m.position.y=.42-i*.24;m.castShadow=true;J.tor.add(m)}
+    for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(i?.2+i*.05:.115,.40+i*.08,.56+i*.18,26,1,true);const m=new THREE.Mesh(g,mats.toi);m.position.set(0,.285-i*.2,-.02);m.castShadow=true;J.tor.add(m)}
     const n=nonMe(.38,.21);n.position.set(0,.062,-.012);n.rotation.x=-.1;J.dau.add(n);A.non=n}
   const coi=mats.coi,ey=new THREE.MeshBasicMaterial({color:young?0x0c0806:0x0c0806});A.sacks=[];
   const sack=(x,y,z,ry)=>{const S=new THREE.Group();S.position.set(x,y,z);S.rotation.y=ry;const g=new THREE.SphereGeometry(.33,14,12);const p=g.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i);const q=1+.12*Math.sin(p.getX(i)*14+z*9)*Math.cos(p.getZ(i)*11);p.setXYZ(i,p.getX(i)*q*(yy>.18?.72:1),yy*1.24,p.getZ(i)*q*.92*(yy>.18?.72:1))}g.computeVertexNormals();const b=new THREE.Mesh(g,coi);b.castShadow=true;S.add(b);S.add(mesh(new THREE.TorusGeometry(.17,.035,6,14).rotateX(1.57),mat(0x7a5c34),0,.38,0));
