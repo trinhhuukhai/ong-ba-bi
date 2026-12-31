@@ -1,7 +1,7 @@
 // Bộ dựng khối: gom mặt theo chất liệu, có màu đỉnh để giả bóng ố chân tường
 import * as THREE from '../vendor/three.module.js';
 // chất liệu là một bức tranh/biển chữ: trải vừa khít một mặt
-export const FIT=new Set(['anh','hoanhPhi','lich','bienLang','bienHTX','bienDiem','bienKho']);
+export const FIT=new Set(['anh','hoanhPhi','bienChua','lich','bienLang','bienHTX','bienDiem','bienKho']);
 // cỡ thật của ô chất liệu so với s: viên gạch 22 cm, viên ngói 16 cm, tấm ván 14 cm
 const CO={gach:.54,daong:.6,ngoi:.65,san:.55,go:.6,rom:.6,phen:.62};
 const V=new THREE.Vector3(),N=new THREE.Matrix3();
