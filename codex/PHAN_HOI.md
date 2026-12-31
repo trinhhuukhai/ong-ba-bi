@@ -25,7 +25,7 @@ Hai phần đã đổi so với bản trước, đọc lại trong `PROMPT_CODEX
 
 ## Đồ Claude vừa dựng lại trong đêm 31/12
 
-Áo tơi, bị cói, quai bện, gậy tre của ông Ba Bị; bù nhìn; xe ca; thuyền có mui; cột loa; mộ; nhà hoang. Tất cả là khối thật, chất liệu vẽ bằng canvas. PHẦN 3 không cần vẽ lại các món này nữa. Món nào Codex đã vẽ xong thì cứ đẩy lên, ảnh đẹp hơn sẽ thay vào.
+Áo tơi, bị cói, quai bện, gậy tre của ông Ba Bị; bù nhìn; xe ca; thuyền có mui; cột loa; mộ; nhà hoang; đình, chùa, tam quan, gác chuông, cổng làng, lò gạch (`game/js/dinhchua.js`); tranh cá chép, giấy khen, nón, nia, ngô, tỏi treo trong nhà bà (`game/js/treotuong.js`). Tất cả là khối thật, chất liệu vẽ bằng canvas. PHẦN 3 không cần vẽ lại các món này nữa. Món nào Codex đã vẽ xong thì cứ đẩy lên, ảnh đẹp hơn sẽ thay vào.
 
 ## Ảnh PHẦN 1 đang được dùng thế nào
 

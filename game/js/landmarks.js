@@ -1,9 +1,11 @@
 // Công trình chính của truyện. Mỗi hàm trả về {geo, walls:[[x,z,w,d,ry]], floors:[[x,z,w,d,y]], ...} theo toạ độ riêng, mặt trước +z
-import * as THREE from '../vendor/three.module.js';import {Geo} from './geo.js';import * as D from './dodac.js';import {mai,boNoc,cotGo,canh} from './nha.js';import {chum} from './cay.js';import {maiDao} from './dinhchua.js';export {dinh,chua,gacChuong,tamQuan,loGach} from './dinhchua.js';import {rng} from './util.js';
+import * as THREE from '../vendor/three.module.js';import {Geo} from './geo.js';import * as D from './dodac.js';import {mai,boNoc,cotGo,canh} from './nha.js';import {chum} from './cay.js';import {treoNhaBa} from './treotuong.js';import {maiDao} from './dinhchua.js';export {dinh,chua,gacChuong,tamQuan,loGach} from './dinhchua.js';import {rng} from './util.js';
 // ---------- nhà bà Nhài: vào được bên trong
 export function nhaBa(){const g=new Geo(),W=[];const wall=(x,z,w,d,h=2.6,y=.3,m='voiVang')=>{g.box(m,x,y,z,w,h,d,{s:3,bot:.66,skipB:false});W.push([x,z,w,d,0])};
   g.box('gach',0,-.5,.55,9.8,.82,6.6,{top:'sanNha'});
   wall(0,-2.2,9.2,.22);wall(-4.5,0,.22,4.4);wall(4.5,0,.22,4.4);wall(-2.85,2.1,3.3,.22);wall(4.0,2.1,1.2,.22);wall(1.55,2.1,.9,.22);
+  // chân tường ốp vữa
+  for(const x of[-4.66,4.66])g.vat('xm',x,.26,0,.12,.36,4.62,{s:2,b:.02,bot:.6,col:.86});g.vat('xm',0,.26,-2.36,9.44,.36,.12,{s:2,b:.02,bot:.6,col:.86});for(const x of[-4.37,4.37])g.vat('xm',x,.30,-.05,.05,.13,4.2,{s:2,b:.01,col:.62});g.vat('xm',0,.30,-2.075,8.75,.13,.05,{s:2,b:.01,col:.62});
   // ô cửa sổ gian phải: x 2..3.4
   g.box('voiVang',2.7,.3,2.1,1.5,.75,.205,{s:3,bot:.66});g.box('voiVang',2.7,2.2,2.1,1.5,.7,.205,{s:3});W.push([2.7,2.1,1.5,.22,0]);g.box('voiVang',-.05,2.5,2.1,2.5,.4,.205,{s:3});
   for(let i=0;i<5;i++)g.box('go',2.15+i*.275,1.05,2.1,.05,1.15,.05,{col:.8});g.box('go',2.7,1.0,2.18,1.5,.07,.2,{col:.7});
@@ -19,6 +21,7 @@ export function nhaBa(){const g=new Geo(),W=[];const wall=(x,z,w,d,h=2.6,y=.3,m=
   D.phan(g,-3.05,.32,-.7);D.goi(g,-3.92,.76,-.75,.30,.52,[.72,.82,.76]);D.goi(g,-3.90,.76,-.18,.30,.48,[.80,.72,.62]);D.giuong(g,3.1,.32,-1.06,2.2,1.44);D.goi(g,3.88,.80,-1.06,.27,.62,[.82,.80,.70]);
   // bàn, đài, ấm chén
   D.ban(g,-1.9,.32,1.35,1.1,.6,.72);D.daiGo(g,-2.17,1.042,1.17,.06);D.den(g,-1.62,1.042,1.30);D.amTich(g,-2.20,1.042,1.47,-.5);for(let i=0;i<3;i++)D.chen(g,-2.02+.08*i,1.042,1.52-.05*(i%2));D.phich(g,-2.66,.32,1.02);D.dieuCay(g,-2.52,.32,1.62,.18);D.choi(g,-4.22,.32,1.80,.6);g.box('lich',3.75,1.6,-2.07,.36,.5,.03);
+  treoNhaBa(g);
   // sân: chum, cối, sào phơi, bếp
   g.box('gach',0,-.5,7.4,11.5,.56,7.2,{top:'san',skipB:true});
   return{geo:g,walls:W,floors:[[0,.55,9.8,6.6,.32],[0,7.4,11.5,7.2,.07]],door:[0,2.1],window:[2.7,2.1]}}
