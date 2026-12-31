@@ -38,6 +38,7 @@ Máy yếu thì vào Cài đặt, hạ mức đồ hoạ.
 | `codex/` | Chỗ làm việc của Codex. Bắt đầu từ `codex/PROMPT_CODEX.md` |
 | `tools/nguoi/`, `tools/vat/` | Script Blender dựng người, trâu, gà, chó |
 | `tools/exe/` | Đóng gói cho Windows |
+| `tools/goi_web.py` | Đóng gói cho trang web chỉ nhận tệp chữ, ảnh, âm thanh |
 | `tools/` | Script dựng bản đồ và giọng đọc |
 
 Nguồn dữ liệu và giấy phép: xem [NGUON.md](NGUON.md).

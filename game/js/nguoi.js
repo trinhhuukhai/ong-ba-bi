@@ -1,9 +1,9 @@
 // Người dựng bằng Blender (tools/nguoi): nạp lưới có xương, mặt theo ảnh, môi, mí, vải, tóc.
-import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,rng} from './util.js';import {nonLa,THAM} from './people.js';
+import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,rng,napLuoi} from './util.js';import {nonLa,THAM} from './people.js';
 const KHO={},TEX={},PI=Math.PI,loadT=new THREE.TextureLoader();
 export const coNguoi=id=>!!KHO[id];
 const anh=f=>TEX[f]??=new Promise(r=>loadT.load('nguoi/'+f,t=>{t.colorSpace=THREE.NoColorSpace;t.flipY=false;t.anisotropy=8;TEX[f+'!']=t;r(t)},undefined,()=>r(null)));
-export async function napNguoi(ids,buoc){let n=0;await Promise.all(ids.map(async id=>{try{const q=await fetch(`nguoi/${id}.bin`);if(!q.ok)throw 0;const b=await q.arrayBuffer(),L=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));await Promise.all(h.mon.map(m=>m.ma.split(':')[3]).filter(f=>f?.endsWith('.webp')).map(anh));KHO[id]={h,b,o:4+L}}catch{console.info('chưa có mô hình',id)}buoc?.(++n/ids.length)}))}
+export async function napNguoi(ids,buoc){let n=0;await Promise.all(ids.map(async id=>{try{const b=await napLuoi(`nguoi/${id}`),L=new Uint32Array(b,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));await Promise.all(h.mon.map(m=>m.ma.split(':')[3]).filter(f=>f?.endsWith('.webp')).map(anh));KHO[id]={h,b,o:4+L}}catch{console.info('chưa có mô hình',id)}buoc?.(++n/ids.length)}))}
 // đèn gần không làm cháy mặt; ánh hắt nhẹ từ phía máy quay cho mặt ngược sáng
 export const NG={uFill:{value:new THREE.Color(0,0,0)},uDem:{value:0}};
 export function sangNguoi(hc,hi,sc,si){NG.uFill.value.copy(hc).multiplyScalar(hi*.5*(NG.k||1)).add(CT.copy(sc).multiplyScalar(si*.10));NG.uDem.value=clamp((2.2-si)/1.2)}const CT=new THREE.Color();
