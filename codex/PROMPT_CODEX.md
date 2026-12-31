@@ -6,7 +6,7 @@ Kho chung: https://github.com/trinhhuukhai/ong-ba-bi (nhánh chính `main`). Ph�
 
 1. `Cập nhật từ main, đọc AGENTS.md, codex/PHAN_HOI.md và codex/PROMPT_CODEX.md, rồi làm PHẦN 2A. Xong thì đẩy nhánh và mở pull request vào main.`
 2. `Cập nhật từ main, đọc codex/PHAN_HOI.md và bình luận trong pull request, sửa các file chưa đạt.` (lặp lại đến khi đạt)
-3. `Làm PHẦN 2B.` rồi `Làm PHẦN 3.` rồi `Làm PHẦN 4.` rồi `Làm PHẦN 5.`
+3. `Làm PHẦN 2C.` rồi `Làm PHẦN 2B.` rồi `Làm PHẦN 3.` rồi `Làm PHẦN 4.` rồi `Làm PHẦN 5.`
 
 Phần 2, 3, 4 cần Codex có công cụ tạo ảnh. Phần 5 cần máy có Blender (miễn phí, blender.org), không có thì bỏ qua.
 
@@ -82,9 +82,11 @@ Da mặt trải phẳng, phủ KÍN khung: không tóc, không tai, không cổ,
 - Vị trí bắt buộc, tính từ góc trên trái (xem ref/mau_mat.png): tâm hai mắt (38%, 48%) và (62%, 48%), mỗi mắt rộng 12%; lông mày cao 38%; đầu mũi (50%, 59%); miệng (50%, 69%), rộng 16%. Từ 0 đến 30% là trán trơn, từ 80 đến 100% là cằm trơn.
 - Vùng 6% sát bốn mép chuyển êm về đúng mã màu da ghi dưới, để nối với đầu và cổ.
 - Mũi, môi, mí mắt chỉ có bóng tiếp giáp rất nhẹ. Khối nổi do mô hình 3D lo.
-- Biểu cảm: thuong (bình thường), cuoi (cười), so (sợ), buon (buồn), noi (miệng hé như đang nói). Làm ảnh thuong trước, các ảnh còn lại SỬA TỪ ẢNH ĐÓ, chỉ đổi mắt, mày, miệng, má. Lỗ chân lông, nốt ruồi, tàn nhang phải trùng chỗ.
-- Đủ năm biểu cảm: ti #d4a070, ba #c49268, teo #b87844, him #cb925e, bi #c48a58, suu #bd8048 (dùng chung cho dan), lam #c99a70, truong #b07848, lang #c09468, babi #9a7a5c
-- Chỉ hai biểu cảm thuong và noi: ban #cf9c70, dl #b07848, dn #c49268, co #9c7c60, nhai #b48a64
+- MIỆNG LUÔN KHÉP trong mọi biểu cảm, KHÔNG lộ răng. Khi nhân vật nói, mô hình 3D tự tách hai môi đúng ở khe môi, có răng và lưỡi riêng, khớp từng âm với giọng lồng tiếng. Vì vậy KHE MÔI (đường tối giữa hai môi) phải nằm ngang đúng 69%, đo ở giữa miệng, lệch không quá 2%. KHÔNG cần vẽ ảnh noi nữa.
+- Mắt mở vừa, thấy trọn mống mắt nâu đen. Vùng mí trên (cao 41 đến 45%) là da trơn: game kéo vùng da này xuống khi nhân vật chớp mắt.
+- Biểu cảm: thuong (bình thường), cuoi (cười mỉm, miệng khép), so (sợ: mày nhướng, mắt mở to, môi mím), buon (buồn). Làm ảnh thuong trước, các ảnh còn lại SỬA TỪ ẢNH ĐÓ, chỉ đổi mắt, mày, miệng, má. Lỗ chân lông, nốt ruồi, tàn nhang phải trùng chỗ.
+- Đủ bốn biểu cảm: ti #d4a070, ba #c49268, teo #b87844, him #cb925e, bi #c48a58, suu #bd8048 (dùng chung cho dan), lam #c99a70, truong #b07848, lang #c09468, babi #9a7a5c
+- Chỉ ảnh thuong: ban #cf9c70, dl #b07848, dn #c49268, co #9c7c60, nhai #b48a64
 - Râu của lang và babi, ria của lam: chỉ vẽ chân râu và ria ngắn trên da. Râu dài do mô hình lo.
 
 C. TÓC -> out/toc/
@@ -100,6 +102,45 @@ TỰ KIỂM TRA
 - Chạy tools/nap_codex.py như QUY TẮC PHỐI HỢP.
 - Thêm vào tools/xem_truoc.py: ghép các biểu cảm của mỗi người thành một hàng, kẻ vạch tại vị trí bắt buộc, lưu out/preview/mat_<tên>.jpg rồi MỞ XEM. Lệch quá 2% thì chỉnh lại. Ghép mai_<tên>.png lên trên ảnh thuong thành out/preview/dau_<tên>.jpg.
 - Tự hỏi: "Đây có giống ảnh chụp một người quê Bắc Bộ thật không?" Còn giống tranh hoặc hoạt hình thì làm lại.
+- Ghi BAO_CAO.md.
+```
+
+---
+
+## PHẦN 2C: Bầu trời và ánh sáng (làm ngay sau 2A)
+
+Game đã tự tính bóng nắng, tia nắng xuyên sương, xoá phông. Còn thiếu bầu trời thật và ảnh mẫu để chỉnh màu.
+
+```text
+Theo PHONG CÁCH CHUNG, riêng phần này ĐƯỢC có ánh sáng mạnh.
+
+A. BẦU TRỜI -> out/troi/<tên>.jpg, 2048x1024, JPG 92
+Ảnh chụp trời thật ở đồng bằng Bắc Bộ, trải vòng quanh 360 độ theo chiều ngang. Mép DƯỚI là đường chân trời, mép TRÊN là đỉnh đầu.
+- CHỈ có trời và mây. Không mặt đất, không cây, nhà, dây điện, chim. KHÔNG vẽ đĩa mặt trời hay mặt trăng (game tự vẽ), chỉ có vùng trời sáng lên quanh chỗ đó.
+- Vùng sáng nhất (hướng mặt trời) nằm ĐÚNG GIỮA chiều ngang (50%). Hai mép trái phải là hướng ngược mặt trời và phải nối liền.
+- 25% trên cùng thật êm, ít chi tiết, vì chỗ đó bị bóp lại quanh đỉnh đầu. Mây nhỏ dần và dẹt dần khi xuống gần chân trời.
+- Trong trẻo như ảnh chụp, có dải sáng tối thật: mây có viền sáng phía mặt trời, bụng mây sẫm.
+  sang: 7 giờ sáng tháng 8, trời xanh nhạt, mây mỏng, chân trời hơi sương
+  trua: 12 giờ, xanh trong, mây tích trắng rải rác
+  chieu: 5 giờ chiều, nắng xiên vàng, mây viền vàng
+  hoanghon: mặt trời sát chân trời, cam đỏ, mây tím hồng
+  xamtoi: vừa tắt nắng, dải cam mỏng sát chân trời, phía trên xanh tím sẫm
+  dem: đêm rằm, xanh đen, mây mỏng sáng viền, KHÔNG vẽ sao
+  suong: sáng sớm sương mù dày, trắng xám ngà, gần như không thấy mây
+  giong: trước cơn giông, mây đen chì cuộn, một khoảng sáng vàng ở chân trời
+  bao: đêm bão, mây đen dày đặc, rất tối
+  binhminh: rạng đông, chân trời vàng hồng, trên cao xanh nhạt
+
+B. ẢNH MẪU ÁNH SÁNG -> out/anhsang/<tên>.jpg, 1536x864, JPG 92
+Trong codex/ref/anhsang/ có ảnh chụp trong game cùng tên. SỬA TỪ CHÍNH ẢNH ĐÓ thành một khung hình phim chụp thật: giữ nguyên bố cục, vị trí nhà, cây, người, máy quay; chỉ làm cho ánh sáng, màu, chất liệu, không khí giống thật. Claude sẽ đo màu hai ảnh để chỉnh ánh sáng trong game theo ảnh của bạn.
+  sang, trua, chieu, hoanghon, dem, binhminh, trongnha (trong nhà ban đêm, chỉ có một ngọn đèn dầu), matnguoi (cận mặt một bé gái)
+- Đêm phải là đêm ở quê chưa có điện: ánh trăng lạnh, đèn dầu ấm, chỗ tối vẫn đoán ra hình.
+- Ghi trong BAO_CAO.md mỗi ảnh ba nhận xét: ánh sáng trong game đang sai ở đâu so với ngoài đời.
+
+TỰ KIỂM TRA
+- Chạy tools/nap_codex.py.
+- Ghép mỗi ảnh trời cạnh chính nó theo chiều ngang thành out/preview/troi_<tên>.jpg, MỞ XEM, thấy đường nối thì sửa.
+- Ghép ảnh game và ảnh mẫu trên dưới thành out/preview/anhsang_<tên>.jpg, MỞ XEM: bố cục lệch thì làm lại.
 - Ghi BAO_CAO.md.
 ```
 

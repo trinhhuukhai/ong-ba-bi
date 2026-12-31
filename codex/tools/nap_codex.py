@@ -7,7 +7,8 @@ from PIL import Image
 G=lambda s:s.split()
 LAP=G('ngoi gach daong san voiVang voiTrang voiXanh xm rom phen coi go vo cau coNen dat bun')
 LA=G('laTan laTre laCau laChuoi bui co luaXanh luaChin toi')
-MAT=[f'{n}_{e}' for n in G('ti ba teo him bi suu lam truong lang babi') for e in G('thuong cuoi so buon noi')]+[f'{n}_{e}' for n in G('ban dl dn co nhai') for e in G('thuong noi')]
+MAT=[f'{n}_{e}' for n in G('ti ba teo him bi suu lam truong lang babi') for e in G('thuong cuoi so buon')]+[f'{n}_thuong' for n in G('ban dl dn co nhai')]
+TROI=G('sang trua chieu hoanghon xamtoi dem suong giong bao binhminh')
 AO=G('ti ba teo him bi suu dan lam truong lang ban dl dn co nhai babi')
 # phần, thư mục, tên, loại, cỡ (None = vuông). Loại: lap nối 4 mép, ngang nối trái phải, phu kín khung, la cắt nền, mat, tranh
 KE=[('1','tex',n,'lap',None) for n in LAP]+[('1','tex',n,'la',None) for n in LA]\
@@ -15,6 +16,7 @@ KE=[('1','tex',n,'lap',None) for n in LAP]+[('1','tex',n,'la',None) for n in LA]
  +[('2A','face',n,'mat',None) for n in MAT]+[('2A','toc',n,'ngang',None) for n in G('den chay bac')]\
  +[('2A','toc','mai_'+n,'la',(1024,512)) for n in G('ti him teo bi suu lam ban ba babi dl nhai')]+[('2A','toc','rau_'+n,'la',(512,1024)) for n in G('lang babi')]\
  +[('2A','da',n,'lap',None) for n in G('tre gia')]\
+ +[('2C','troi',n,'troi',(2048,1024)) for n in TROI]+[('2C','anhsang',n,'tranh',(1536,864)) for n in G('sang trua chieu hoanghon dem binhminh trongnha matnguoi')]\
  +[('2B','ao',f'{n}_{m}','phu',None) for n in AO for m in G('truoc sau')]+[('2B','ao',n+'_tay','ngang',None) for n in AO if n!='teo']\
  +[('2B','quan',n,'ngang',None) for n in G('ti ba teo him bi suu lam truong lang ban dl dn co babi')]\
  +[('2B','do',n,'la',None) for n in G('nonLa nonLa_trong nonMe depNhua guoc')]+[('2B','do',n,'lap',None) for n in G('muCoi muVai khanDo khanNhung')]\
@@ -32,6 +34,14 @@ def noi(im,doc=True):  # đường nối ở mép so với chênh lệch bình t
     return r
 def toi_goc(im):
     s=im.convert('L').resize((9,9),Image.BOX);p=s.tobytes();goc=(p[0]+p[8]+p[72]+p[80])/4;return goc/max(1,sum(p)/81)
+def khuon_mat(im):  # đo khe môi và hai con ngươi: chỗ tối nhất trong vùng cho phép
+    g=im.convert('L').resize((256,256),Image.LANCZOS);p=g.tobytes();hang=lambda y,a,b:sum(p[y*256+a:y*256+b])/(b-a)
+    mieng=min(range(int(.63*256),int(.76*256)),key=lambda y:hang(y,int(.46*256),int(.54*256)))/256
+    mat=[]
+    for x0 in(.38,.62):
+        ds=sorted((p[y*256+x],x,y) for y in range(int(.40*256),int(.56*256)) for x in range(int((x0-.07)*256),int((x0+.07)*256)))[:70]
+        mat.append((sum(d[1] for d in ds)/len(ds)/256,sum(d[2] for d in ds)/len(ds)/256))
+    return mieng,mat
 def tb(im,hop): return Image.Image.resize(im.convert('RGB').crop(hop),(1,1),Image.BOX).getpixel((0,0))
 def main(out,game):
     out,game=Path(out),Path(game);A=game/'assets';man={};rp=[]
@@ -52,6 +62,15 @@ def main(out,game):
         if loai in('lap','ngang'):
             k=noi(im,loai=='lap')
             if k>1.25: loi.append(f'mép không nối liền (độ lệch {k:.1f}, cần dưới 1.25)')
+        if loai=='troi':
+            k=noi(im,False)
+            if k>1.6: loi.append(f'mép trái phải không nối liền (độ lệch {k:.1f}, cần dưới 1.6)')
+        if loai=='mat':
+            mieng,mat=khuon_mat(im)
+            if abs(mieng-.69)>.022: loi.append(f'khe môi ở {mieng:.1%}, cần 69% (lệch không quá 2%)')
+            for (x,y),x0,ten_ in zip(mat,(.38,.62),('trái','phải')):
+                if abs(x-x0)>.03 or abs(y-.48)>.03: loi.append(f'con ngươi bên {ten_} ảnh ở ({x:.0%}, {y:.0%}), cần ({x0:.0%}, 48%)')
+            if not loi: man.setdefault('mieng',{})[n]=round(mieng,4)
         if loai=='lap':
             g=toi_goc(im)
             if not .82<g<1.18: loi.append(f'góc sáng tối không đều ({g:.2f})')
@@ -60,7 +79,7 @@ def main(out,game):
             if v>16: loi.append(f'màu ở sườn lệch với ảnh trước ({v:.0f}, cần dưới 16)')
         if loi: ghi('chưa đạt','; '.join(loi));continue
         if (w,h)!=(tw,th): im=im.resize((tw,th),Image.LANCZOS)
-        if d!='char':
+        if d not in('char','anhsang'):
             (A/d).mkdir(parents=True,exist_ok=True);f=n+('.webp' if loai=='la' else '.jpg')
             if loai=='la': im.save(A/d/f,quality=86,method=4)
             else: im.convert('RGB').save(A/d/f,quality=86)
