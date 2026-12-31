@@ -1,5 +1,5 @@
 // Nhân vật: người, ông Ba Bị, trâu, gà, chó... dựng bằng khối, cử động bằng tay
-import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';
+import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {coNguoi,dungNguoi,doiMat} from './nguoi.js';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),cache={};const M=c=>cache[c]??=mat(c);
 const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,typeof m==='number'?M(m):m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
 // chi tròn hai đầu; đầu người thon cằm
@@ -7,7 +7,7 @@ const limb=(a,b,h,n=12)=>{const P=[];for(let i=0;i<=4;i++){const t=i/4*1.5708;P.
 const lathe=(L,z=1,n=18)=>new THREE.LatheGeometry(L.map(p=>new THREE.Vector2(p[0],p[1])),n).scale(1,1,z);
 const egg=(g,r)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const d=Math.max(0,-y/r),k=1-.23*Math.pow(d,1.7);x*=k*.93;z*=(z>0?1-.10*d:k)*.98;p.setXYZ(i,x,y*1.13,z)}g.computeVertexNormals();return g};
 const cap=(r0,r1,h,n=8)=>{const g=new THREE.CylinderGeometry(r1,r0,h,n,1);g.translate(0,-h/2,0);return g};
-export function person(o={}){const{G,J}=dung(o),A=new Actor(G,J,o);A.faces=J.faces;if(o.bent)A.bent=o.bent;return A}
+export function person(o={}){const{G,J}=(coNguoi(o.id)&&dungNguoi(o.id,o))||dung(o),A=new Actor(G,J,o);A.faces=J.faces;if(o.bent)A.bent=o.bent;return A}
 export class Actor{
   constructor(G,J,o){this.g=G;this.J=J;this.o=o;this.pose=o.pose||'idle';this.ph=Math.random()*6;this.sp=0;this.path=null;this.talk=0;this.bent=0;this.yaw=0;this.a={};this.vis=true}
   get p(){return this.g.position}
@@ -16,12 +16,15 @@ export class Actor{
   walk(pts,speed=1.4,run=false){this.path=pts.map(p=>[...p]);this.spd=speed;this.run=run;this.fy=undefined;return new Promise(r=>this.done=r)}
   stop(){this.path=null;this.sp=0;this.done?.();this.done=null}
   // khuôn mặt vẽ ngoài: thuong, cuoi, so, buon, noi
-  useFaces(id){const F=ASSETS.face,o={};for(const e of['thuong','cuoi','so','buon','noi'])if(F[id+'_'+e])o[e]=F[id+'_'+e];if(o.thuong&&this.J.face){this.fid=id;o.ngoai=1;this.faces=o;this.setFace('thuong')}return this}
-  setFace(e){this.expr=e;const my=ASSETS.mieng[this.fid+'_'+e]??ASSETS.mieng[this.fid+'_thuong'];if(this.J.mU&&this.faces?.ngoai)this.J.mU.mD.value=my?my-.6906:0;if(this.faces){const m=this.J.face.material,t=this.faces[e]||this.faces.thuong;if(m.map!==t){m.map=t;m.needsUpdate=true}}return this}
+  useFaces(id){if(this.J.moi)return this.setFace('thuong');const F=ASSETS.face,o={};for(const e of['thuong','cuoi','so','buon','noi'])if(F[id+'_'+e])o[e]=F[id+'_'+e];if(o.thuong&&this.J.face){this.fid=id;o.ngoai=1;this.faces=o;this.setFace('thuong')}return this}
+  setFace(e){this.expr=e;if(this.J.moi){doiMat(this.J,e);return this}const my=ASSETS.mieng[this.fid+'_'+e]??ASSETS.mieng[this.fid+'_thuong'];if(this.J.mU&&this.faces?.ngoai)this.J.mU.mD.value=my?my-.6906:0;if(this.faces){const m=this.J.face.material,t=this.faces[e]||this.faces.thuong;if(m.map!==t){m.map=t;m.needsUpdate=true}}return this}
   // môi khớp giọng: loi = {kh: khẩu hình, now: ()=>giây đã phát}
-  mieng(dt,t){const U=this.J.mU;let O=0,R=0,W=0;if(this.loi){const p=hinhMieng(this.loi.kh,this.loi.now());if(p)[O,R,W]=p;else this.loi=null}else if(this.pose==='cry'){O=.28+Math.sin(t*9)*.1;W=.5}
-    const k=clamp(dt*30);U.mO.value=lerp(U.mO.value,O,k);U.mR.value=lerp(U.mR.value,R,k);U.mW.value=lerp(U.mW.value,W+(this.expr==='cuoi'?.55:0),k);if(this.J.rau)this.J.rau.position.y=-U.mO.value*.009;
-    this.chop=(this.chop??Math.random()*3)-dt;if(this.chop<-.17)this.chop=(Math.random()<.18?.12:1.6)+Math.random()*3.4;const b=this.nham?1:this.chop<0?Math.sin(clamp(-this.chop/.17)*Math.PI):0;U.mB.value=this.nham?lerp(U.mB.value,1,clamp(dt*6)):Math.min(1,b*1.25)}
+  mieng(dt,t){const N=this.J.moi,U=N?this.mo??={mO:{value:0},mR:{value:0},mW:{value:0},mB:{value:0}}:this.J.mU;let O=0,R=0,W=0;if(this.loi){const p=hinhMieng(this.loi.kh,this.loi.now());if(p)[O,R,W]=p;else this.loi=null}else if(this.pose==='cry'){O=.28+Math.sin(t*9)*.1;W=.5}
+    const k=clamp(dt*30);U.mO.value=lerp(U.mO.value,O,k);U.mR.value=lerp(U.mR.value,R,k);U.mW.value=lerp(U.mW.value,W+(this.expr==='cuoi'&&!N?.55:0),k);if(this.J.rau)this.J.rau.position.y=-U.mO.value*.009;
+    this.chop=(this.chop??Math.random()*3)-dt;if(this.chop<-.17)this.chop=(Math.random()<.18?.12:1.6)+Math.random()*3.4;const b=this.nham?1:this.chop<0?Math.sin(clamp(-this.chop/.17)*Math.PI):0;U.mB.value=this.nham?lerp(U.mB.value,1,clamp(dt*6)):Math.min(1,b*1.25);if(N)this.matMoi(dt,t,U)}
+  // mặt mới: chuyển nét mặt, môi, mí, hướng nhìn
+  matMoi(dt,t,m){const J=this.J,U=J.U,i={cuoi:1,so:2,buon:3}[this.expr]||0,k=clamp(dt*6),v=U.uM2.value,ng=this.loi?1:0;U.uK.value=Math.min(1,U.uK.value+dt*4.5);v.y=lerp(v.y,i===1?1-.35*m.mO.value:0,k);v.z=lerp(v.z,i===2?1:0,k);v.w=lerp(v.w,i===3?1:0,k);v.x=m.mB.value;U.uM1.value.set(m.mO.value,m.mR.value,m.mW.value,ng&&m.mO.value<.06?.7:0);
+    const g=this.gz??={x:0,y:0,a:0,b:0,h:0};if((g.h-=dt)<0){g.h=.6+Math.random()*2.6;const q=Math.random()<.35?1:.25;g.a=(Math.random()-.5)*.34*q;g.b=(Math.random()-.5)*.12*q}let lx=g.a;if(this.look){const d=angLerp(0,Math.atan2(this.look.x-this.p.x,this.look.z-this.p.z)-this.yaw,1);lx=clamp(d-J.head.rotation.y,-.42,.42)+g.a*.3}g.x=lerp(g.x,lx,clamp(dt*18));g.y=lerp(g.y,g.b,clamp(dt*18));for(const o of J.mat)o.rotation.set(-g.y,g.x,0)}
   show(v){this.g.visible=this.vis=v;return this}
   headPos(o=0){const v=new THREE.Vector3();if(this.J.dau){this.J.dau.getWorldPosition(v);v.y+=o;return v}this.J.head?this.J.head.getWorldPosition(v):v.copy(this.p);v.y+=.12+o;return v}
   update(dt,t){if(!this.g.visible)return;const J=this.J;
@@ -29,32 +32,32 @@ export class Actor{
     if(this.w&&this.fy===undefined){const y=this.w.ground(this.p.x,this.p.z);this.p.y=lerp(this.p.y,y,clamp(dt*10))}
     if(this.want!==undefined){this.yaw=angLerp(this.yaw,this.want,clamp(dt*7));this.g.rotation.y=this.yaw}
     if(!J.lL)return this.extra?.(dt,t);
-    const mv=this.path?1:(this.fake||0),kk=this.g.scale.y;this.ph+=dt*(this.path?this.spd:this.fake||0)*2.9/kk;const s=Math.sin(this.ph),c=Math.cos(this.ph),amp=mv?clamp(.35+(this.path?this.spd:1.4)/kk*.16,0,.95):0;
-    const T={hip:0,hy:.82,tor:this.bent,hx:-this.bent*.7,aL:0,aR:0,eL:-.12,eR:-.12,lL:0,lR:0,kL:0,kR:0,zL:-.08,zR:.08,hz:0};
+    const mv=this.path?1:(this.fake||0),kk=J.moi?J.k:this.g.scale.y;this.ph+=dt*(this.path?this.spd:this.fake||0)*2.9/kk;const s=Math.sin(this.ph),c=Math.cos(this.ph),amp=mv?clamp(.35+(this.path?this.spd:1.4)/kk*.16,0,.95):0;
+    const T={hip:0,hy:.82,tor:this.bent,hx:-this.bent*.7,aL:0,aR:0,eL:-.12,eR:-.12,lL:0,lR:0,kL:0,kR:0,zL:-.08,zR:.08,hz:0,zE:0};
     if(mv){T.lL=s*amp;T.lR=-s*amp;T.kL=Math.max(0,-c)*amp*1.5;T.kR=Math.max(0,c)*amp*1.5;T.aL=-s*amp*.8;T.aR=s*amp*.8;T.hy=.82+Math.abs(c)*.025-.02;if(this.run){T.eL=T.eR=-1.5;T.tor+=.18}}
-    else{const b=Math.sin(t*1.6+this.ph)*.012;T.tor+=b;switch(this.pose){case'sit':T.hy=.34;T.lL=T.lR=-1.45;T.kL=T.kR=1.5;T.aL=T.aR=-.55;T.eL=T.eR=-.7;break;case'squat':T.hy=.38;T.lL=T.lR=-1.9;T.kL=T.kR=2.3;T.tor+=.35;T.aL=T.aR=-1.0;T.eL=T.eR=-.5;break;case'cover':T.aL=T.aR=-2.1;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35;T.hx=.25;T.tor+=.1;break;case'point':T.aR=-1.5;T.eR=0;break;case'wave':T.aR=-2.7;T.zR=.3+Math.sin(t*9)*.35;break;case'lie':break;case'hug':T.aL=T.aR=-1.2;T.eL=T.eR=-.8;T.zL=.3;T.zR=-.3;break;case'carry':T.aL=T.aR=-.9;T.eL=T.eR=-.9;break;case'cry':T.aL=T.aR=-1.9;T.eL=T.eR=-1.9;T.hx=.4+Math.sin(t*11)*.03;break;case'torch':T.aR=-1.5;T.eR=-1.0;break;case'fold':T.aL=T.aR=-.6;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35}}
-    if(this.pose==='torch'){T.aR=-1.4;T.eR=-1.1}if(this.pose==='carry'){T.aL=T.aR=-.9;T.eL=T.eR=-.9}
-    if(this.J.mU)this.mieng(dt,t);
+    else{const b=Math.sin(t*1.6+this.ph)*.012;T.tor+=b;switch(this.pose){case'sit':T.hy=.34;T.lL=T.lR=-1.45;T.kL=T.kR=1.5;if(J.moi){const[d,o,c]=J.dai,l=-Math.acos(clamp((J.hipY*.415-c-o)/d,-.75,.4));T.lL=T.lR=l;T.kL=T.kR=-l+.06}T.aL=T.aR=-.55;T.eL=T.eR=-.7;break;case'squat':T.hy=.38;T.lL=T.lR=-1.9;T.kL=T.kR=2.3;T.tor+=.35;T.aL=T.aR=-1.0;T.eL=T.eR=-.5;break;case'cover':T.aL=T.aR=-2.1;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35;T.hx=.25;T.tor+=.1;break;case'point':T.aR=-1.5;T.eR=0;break;case'wave':T.aR=-2.7;T.zR=.3+Math.sin(t*9)*.35;break;case'lie':break;case'hug':T.aL=T.aR=-1.2;T.eL=T.eR=-.8;T.zL=.3;T.zR=-.3;break;case'carry':T.aL=T.aR=-.9;T.eL=T.eR=-.9;break;case'cry':T.aL=T.aR=-1.9;T.eL=T.eR=-1.9;T.hx=.4+Math.sin(t*11)*.03;break;case'torch':T.aR=-1.5;T.eR=-1.0;break;case'fold':T.aL=T.aR=-.6;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35}}
+    if(J.moi&&!mv&&/cry|cover|hug|fold|carry|sit|squat/.test(this.pose)){const q={cry:.55,cover:.18,fold:.12,sit:.22,squat:.12}[this.pose]||.12;T.zL+=q;T.zR-=q;T.zE={cry:.42,cover:.3,hug:.25,fold:.3,sit:.2}[this.pose]||0;if(this.pose==='cry'){T.eL=T.eR=-1.6}}if(this.pose==='torch'){T.aR=-1.4;T.eR=-1.1}if(this.pose==='carry'){T.aL=T.aR=-.9;T.eL=T.eR=-.9}
+    if(J.mU||J.moi)this.mieng(dt,t);
     if(this.talk>0){this.talk-=dt;T.hx+=Math.sin(t*7.3)*.05;T.hz=Math.sin(t*3.1)*.05;if(this.pose==='idle'&&!mv){T.aR+=-.35+Math.sin(t*2.7)*.25;T.eR+=-.7+Math.sin(t*3.9)*.3}}
     const k=clamp(dt*(mv?16:7)),a=this.a;for(const q in T)a[q]=a[q]===undefined?T[q]:lerp(a[q],T[q],k);
-    J.hip.position.y=a.hy;J.tor.rotation.x=a.tor;J.head.rotation.x=a.hx;J.head.rotation.z=a.hz;J.aL.rotation.set(a.aL,0,a.zL);J.aR.rotation.set(a.aR,0,a.zR);J.eL.rotation.x=a.eL;J.eR.rotation.x=a.eR;J.lL.rotation.x=a.lL;J.lR.rotation.x=a.lR;J.kL.rotation.x=a.kL;J.kR.rotation.x=a.kR;
+    const N=J.moi,zo=N?.09:0;J.hip.position.y=N?a.hy/.82*J.hipY:a.hy;J.tor.rotation.x=a.tor;J.head.rotation.x=a.hx;J.head.rotation.z=a.hz;J.aL.rotation.set(a.aL,0,a.zL+zo);J.aR.rotation.set(a.aR,0,a.zR-zo);J.eL.rotation.x=a.eL;J.eR.rotation.x=a.eR;J.eL.rotation.z=a.zE;J.eR.rotation.z=-a.zE;J.lL.rotation.x=a.lL;J.lR.rotation.x=a.lR;J.kL.rotation.x=a.kL;J.kR.rotation.x=a.kR;if(N){const f=mv?.72:this.pose==='lie'?0:1;J.fL.rotation.x=this.pose==='lie'?.35:clamp(-(a.lL+a.kL)*f,-.75,.6);J.fR.rotation.x=this.pose==='lie'?.35:clamp(-(a.lR+a.kR)*f,-.75,.6);if(this.pose!=='sit'&&this.pose!=='lie'){const[d,o,c]=J.dai,ch=(l,k,g)=>{const q=l+k+g;return d*Math.cos(l)+o*Math.cos(l+k)+c*Math.cos(q)+Math.abs(Math.sin(q))*(q>0?.13:.05)*J.k};J.hip.position.y=Math.max(ch(a.lL,a.kL,J.fL.rotation.x),ch(a.lR,a.kR,J.fR.rotation.x))}}
     if(this.look){const d=angLerp(0,Math.atan2(this.look.x-this.p.x,this.look.z-this.p.z)-this.yaw,1);J.head.rotation.y=lerp(J.head.rotation.y,clamp(d,-1.1,1.1),clamp(dt*5))}else J.head.rotation.y=lerp(J.head.rotation.y,0,clamp(dt*4));
     this.extra?.(dt,t)}
 }
 // ---------- Ông Ba Bị
 export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',mai:young?'lam':'babi',h:young?1.74:1.98,skin:young?0xa87248:0x8a6a4e,top:young?0x54402e:0x352a20,pants:0x28201a,xan:true,sleeve:true,thin:true,male:true,va:5,crop:young,lui:true,face:young?{sad:true,mustache:true}:{age:1,sad:true,blush:false},hair:young?0x1a1410:0xc4beb0,rau:0xc4beb0,rauDai:.3,beard:!young,seed:17});const plain=m=>{const c=m.clone();c.vertexColors=false;c.onBeforeCompile=m.onBeforeCompile;return c};mats={...mats,toi:plain(mats.toi),coi:plain(mats.coi)};mats.toi.side=THREE.DoubleSide;const J=A.J,G=A.g;A.bent=young?.12:.34;A.eyes=[];
   if(!young){// áo tơi lá, nón mê
-    for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(i?.2+i*.05:.115,.40+i*.08,.56+i*.18,26,1,true);const m=new THREE.Mesh(g,mats.toi);m.position.set(0,.285-i*.2,-.02);m.castShadow=true;J.tor.add(m)}
-    const n=nonMe(.38,.21);n.position.set(0,.062,-.012);n.rotation.x=-.1;J.dau.add(n);A.non=n}
+    for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(i?.2+i*.05:.115,.40+i*.08,.56+i*.18,26,1,true);const m=new THREE.Mesh(g,mats.toi);m.position.set(0,.285-i*.2,-.02);m.castShadow=true;(J.torG||J.tor).add(m)}
+    const n=nonMe(.38,.21);n.position.set(0,.062,-.012);n.rotation.x=-.1;(J.mu||J.dau).add(n);A.non=n}
   const coi=mats.coi,ey=new THREE.MeshBasicMaterial({color:young?0x0c0806:0x0c0806});A.sacks=[];
   const sack=(x,y,z,ry)=>{const S=new THREE.Group();S.position.set(x,y,z);S.rotation.y=ry;const g=new THREE.SphereGeometry(.33,14,12);const p=g.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i);const q=1+.12*Math.sin(p.getX(i)*14+z*9)*Math.cos(p.getZ(i)*11);p.setXYZ(i,p.getX(i)*q*(yy>.18?.72:1),yy*1.24,p.getZ(i)*q*.92*(yy>.18?.72:1))}g.computeVertexNormals();const b=new THREE.Mesh(g,coi);b.castShadow=true;S.add(b);S.add(mesh(new THREE.TorusGeometry(.17,.035,6,14).rotateX(1.57),mat(0x7a5c34),0,.38,0));
     for(let i=0;i<3;i++){const t=new THREE.TorusGeometry(.2,.014,5,14,Math.PI);const q=mesh(t,mat(0x8e6c3c),0,.38,0);q.rotation.y=i*1.05;S.add(q)}
     for(let c=0;c<2;c++)for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.021,8,6),new THREE.MeshBasicMaterial({color:0x000000}));e.scale.set(1.35,1,.5);const a=(c?.5:-.42)+s*.13;e.position.set(Math.sin(a)*.325,.05+c*.1,Math.cos(a)*.312);S.add(e);A.eyes.push(e)}
-    S.ry0=ry;J.tor.add(S);A.sacks.push(S);return S};
+    S.ry0=ry;(J.torG||J.tor).add(S);A.sacks.push(S);return S};
   A.truoc=v=>{A.sacks[0].rotation.y=v?-.75:A.sacks[0].ry0;A.sacks[1].rotation.y=v?.75:A.sacks[1].ry0};   // xoay bị cho mắt nhìn ra trước
   sack(-.42,.12,-.18,-1.9);sack(.42,.12,-.18,1.9);sack(0,.3,-.42,3.14);
-  for(const s of[-1,1]){const t=mesh(new THREE.TorusGeometry(.3,.02,5,18).scale(1,1.1,.75),mat(0x8e6c3c),s*.06,.3,0);t.rotation.set(0,1.57,s*.5);J.tor.add(t)}
-  const st=mesh(cap(.02,.026,1.75,6),0x4c3a24,0,.62,.06);J.eR.add(st);st.position.set(0,-.27,.04);st.geometry.translate(0,.75,0);A.stick=st;
+  for(const s of[-1,1]){const N=!!J.moi,t=mesh(new THREE.TorusGeometry(.3,.02,8,40).scale(N?.62:1,N?.93:1.1,.75),mat(0x8e6c3c),s*(N?.085:.06),N?.275:.3,N?-.02:0);t.rotation.set(0,1.57,s*(N?.30:.5));(J.torG||J.tor).add(t)}
+  const st=mesh(cap(.02,.026,1.75,6),0x4c3a24,0,.62,.06);(J.tayR||J.eR).add(st);st.position.set(0,J.moi?0:-.27,J.moi?0:.04);st.geometry.translate(0,.75,0);A.stick=st;
   A.glow=young?0:1;A.nEyes=12;A.eyeCol=new THREE.Color(1.6,1.15,.5);
   A.extra=(dt,t)=>{for(let i=0;i<12;i++){const c=i>>1,bl=Math.sin(t*.9+c*2.3)>.985||Math.sin(t*1.7+c*5.1)>.992?0:1;const on=i<A.nEyes?A.glow*bl:0;A.eyes[i].material.color.copy(A.eyeCol).multiplyScalar(on*(.75+.25*Math.sin(t*2+c)));A.eyes[i].scale.y=bl?1:.1;A.eyes[i].visible=i<A.nEyes&&(A.glow>0)}
     J.aR.rotation.x=-.75+Math.sin(A.ph)*.22*(A.path||A.fake?1:0);J.eR.rotation.x=-.55;st.rotation.x=1.3-A.bent;if(A.pointing){J.aR.rotation.x=-1.6;J.eR.rotation.x=0}};

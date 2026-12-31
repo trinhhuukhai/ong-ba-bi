@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import {rng,fbm,clamp} from './util.js';
 const S=256;
 // ảnh vẽ ngoài (assets/manifest.json). Thiếu tệp nào thì dùng bản canvas của tệp đó
-export const ASSETS={tex:{},face:{},toc:{},da:{},ao:{},quan:{},do:{},canh:{},art:{},troi:{},mieng:{}};
+export const ASSETS={tex:{},face:{},toc:{},da:{},ao:{},quan:{},vai:{},do:{},canh:{},art:{},troi:{},mieng:{}};
 const LAP=new Set(['toc/den','toc/chay','toc/bac','da/tre','da/gia','do/muCoi','do/muVai','do/khanDo','do/khanNhung','do/manTuyn']);
 const imgTex=(im,repeat)=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
 export async function loadAssets(){let m;try{m=await(await fetch('assets/manifest.json')).json()}catch{return}
