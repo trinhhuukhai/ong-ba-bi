@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 root,model,tmp=sys.argv[1:4]; os.makedirs(tmp,exist_ok=True); os.makedirs(root+'/voice',exist_ok=True)
 L=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"import {{LINES}} from '{root}/js/lines.js';console.log(JSON.stringify(LINES))"]))
 # giọng: (tỉ lệ cao độ, tốc độ nói, bộ lọc thêm)
-V={'me':(.97,.93,'equalizer=f=220:t=q:w=1:g=2'),'ti':(1.17,.95,''),'ba':(.92,.84,'tremolo=f=5.2:d=0.07,equalizer=f=3000:t=q:w=1:g=-2'),
+V={'me':(.97,.93,'equalizer=f=220:t=q:w=1:g=2'),'me2':(1.0,.9,''),'ti':(1.17,.95,''),'ba':(.92,.84,'tremolo=f=5.2:d=0.07,equalizer=f=3000:t=q:w=1:g=-2'),
 'teo':(1.13,1.04,''),'him':(1.22,1.0,''),'bi':(1.28,.94,''),'suu':(1.18,1.0,''),'dan':(1.24,1.0,''),'co':(1.3,.8,'aecho=0.8:0.6:60|130:0.35|0.2,highpass=f=300'),
 'co45':(1.28,.88,''),'na':(1.24,.84,''),'cun':(1.26,.88,''),'gai':(1.3,.9,''),'nhai':(1.25,.88,''),'con':(1.24,1.0,''),
 'lam':(.76,1.05,'equalizer=f=150:t=q:w=1:g=3'),'truong':(.72,1.08,'equalizer=f=140:t=q:w=1:g=3'),'lang':(.7,.86,'tremolo=f=5:d=0.12'),'dl':(.78,1.04,''),'dn':(1.02,1.02,''),'ban':(.98,1.02,''),
@@ -25,7 +25,7 @@ def fx(k):
 with ThreadPoolExecutor(4) as ex: list(ex.map(fx,[k for k in L if k in new or not os.path.exists(f'{tmp}/{k}.wav')]))
 # gộp theo chương thành sprite mp3 để tải nhanh
 G={}
-for k in L: G.setdefault({'c':'d2','i':'d0','e':'e','f':'e'}.get(k[0],k.split('_')[0]),[]).append(k)
+for k in L: G.setdefault({'c':'d2','i':'d0','e':'e','f':'e','h':'e','m':'m'}.get(k[0],k.split('_')[0]),[]).append(k)
 idx={}
 for g,ks in G.items():
     buf=[];t=0

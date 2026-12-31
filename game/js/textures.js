@@ -3,9 +3,11 @@ import * as THREE from '../vendor/three.module.js';
 import {rng,fbm,clamp} from './util.js';
 const S=256;
 // ảnh vẽ ngoài (assets/manifest.json). Thiếu tệp nào thì dùng bản canvas của tệp đó
-export const ASSETS={tex:{},face:{}};
+export const ASSETS={tex:{},face:{},toc:{},da:{},ao:{},quan:{},do:{},canh:{},art:{}};
+const LAP=new Set(['toc/den','toc/chay','toc/bac','da/tre','da/gia','do/muCoi','do/muVai','do/khanDo','do/khanNhung','do/manTuyn']);
 const imgTex=(im,repeat)=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
-export async function loadAssets(){try{const m=await(await fetch('assets/manifest.json')).json();await Promise.all(['tex','face'].flatMap(d=>(m[d]||[]).map(async f=>{try{const im=new Image();im.src=`assets/${d}/${f}`;await im.decode();ASSETS[d][f.replace(/\.\w+$/,'')]=d==='face'?imgTex(im,false):im}catch{console.info('bỏ qua ảnh',d,f)}})))}catch{}}
+export async function loadAssets(){let m;try{m=await(await fetch('assets/manifest.json')).json()}catch{return}
+  await Promise.all(Object.keys(ASSETS).flatMap(d=>(m[d]||[]).map(async f=>{try{const im=new Image();im.src=`assets/${d}/${f}`;await im.decode();const k=f.replace(/\.\w+$/,'');ASSETS[d][k]=d==='tex'||d==='art'||d==='canh'?im:imgTex(im,LAP.has(d+'/'+k)||d==='quan'||k.endsWith('_tay'))}catch{console.info('bỏ qua ảnh',d,f)}})))}
 function make(draw,{size=S,alpha=false,repeat=true,seed=1}={}){
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});draw(g,size,rng(seed));
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
@@ -53,6 +55,7 @@ export function buildTextures(){
   T.coNen=make((g,n,r)=>{g.fillStyle='#7c7a42';g.fillRect(0,0,n,n);for(let i=0;i<3200;i++){g.strokeStyle=pal(r,[[112,120,54],[142,134,70],[86,98,44],[158,138,84]]);g.lineWidth=1;const x=r()*n,y=r()*n;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*6,y-4-r()*7);g.stroke()}grime(g,n,.16,5)},{seed:31});
   T.bun=make((g,n,r)=>{g.fillStyle='#6b5138';g.fillRect(0,0,n,n);for(let i=0;i<300;i++){const k=.6+r()*.7;g.fillStyle=rgb(107*k,81*k,56*k,.5);g.beginPath();g.ellipse(r()*n,r()*n,2+r()*9,2+r()*5,r()*3,0,7);g.fill()}grime(g,n,.26,5)},{seed:32});
   for(const k in ASSETS.tex)T[k]=imgTex(ASSETS.tex[k],true);
+  if(ASSETS.tex.daong){const im=ASSETS.tex.daong,w=im.width,c=document.createElement('canvas');c.width=w;c.height=w*2;const g=c.getContext('2d');g.drawImage(im,0,w);g.drawImage(im,w/6,0);g.drawImage(im,w/6-w,0);const t=T.daong=imgTex(c,true);t.repeat.set(1,.5)}   // 5 hàng lẻ: lượt lặp sau dịch nửa viên cho so le
   return T;
 }
 // biển chữ, mặt người... vẽ theo yêu cầu

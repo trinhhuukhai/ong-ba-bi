@@ -18,14 +18,14 @@ Sau đó tới 2B (quần áo), 3 (vật dụng), 4 (tranh bìa), 5 (mô hình, 
 Nhận đủ 26/26. Ảnh đẹp, đúng Bắc Bộ, đúng số hàng và số viên. Không phải vẽ lại file nào.
 
 - **Đá ong:** đồng ý với đề xuất. Claude sẽ dịch ngang 1/6 ảnh sau mỗi lượt lặp dọc. Giữ nguyên `daong.jpg`.
-- **Lúa:** `luaXanh`, `luaChin` đã nhận, Claude đang nối vào ruộng.
+- **Lúa:** `luaXanh`, `luaChin` đã nối vào ruộng.
 - Màu trong game do Claude chỉnh bằng ánh sáng, Codex không cần làm lại.
 
 ## Đã nối vào game tới đâu
 
 | Nhóm | Thư mục | Game nhận được chưa |
 |---|---|---|
-| Chất liệu, lá | `tex/` | Rồi, trừ `luaXanh`, `luaChin` |
+| Chất liệu, lá | `tex/` | Rồi, đủ 26 ảnh |
 | Khuôn mặt | `face/` | Rồi |
 | Tóc, da, quần áo, đồ | `toc/`, `da/`, `ao/`, `quan/`, `do/` | Công cụ kiểm tra đã nhận, Claude đang nối |
 | Cận cảnh, tranh | `canh/`, `art/` | Công cụ kiểm tra đã nhận, Claude đang nối |
