@@ -64,7 +64,7 @@ Xem codex/ref/mau_mat.png và codex/ref/mau_toc.png trước khi vẽ. Theo PHON
 A. BẢNG DÁNG NHÂN VẬT -> out/char/<tên>.jpg, 1536x1024, JPG chất lượng 90
 Vẽ trước để thống nhất người, Claude dựa vào đây dựng khối 3D. Mỗi ảnh một người, ba góc cạnh nhau: chính diện, nghiêng 90 độ, sau lưng. Thấy trọn từ đầu tới chân, đứng thẳng, hai tay hơi dang, nền xám nhạt trơn. Tỉ lệ cơ thể thật, không đầu to.
 1.  ti: bé gái 9 tuổi ở phố về quê, tóc đen tết hai bên buộc nơ đỏ, mái thưa, sơ mi trắng cổ lá sen cộc tay, khăn quàng đỏ, quần vải xanh tím than, dép nhựa trắng
-2.  ba: bà nội 70 tuổi, gầy, lưng hơi còng, tóc bạc vấn khăn nhung đen, áo cánh nâu, quần lụa đen, chân đất, răng đen, mắt hiền
+2.  ba: bà nội ngoài 50 tuổi, cả đời làm ruộng nên già trước tuổi, gầy, tóc hoa râm vấn khăn nhung đen, áo cánh nâu, quần lụa đen, chân đất, mắt hiền mà buồn. KHÔNG vẽ thành cụ già 70 tuổi
 3.  teo: bé trai 11 tuổi, đen nhẻm, gầy nhanh, tóc húi cua lởm chởm, áo may ô cháo lòng, quần soóc xanh bạc, chân đất
 4.  him: bé gái 10 tuổi, tóc hai bím, mái rẽ giữa, áo hồng hoa nhí bạc màu, quần đen, nón lá, dép nhựa
 5.  bi: bé trai 5 tuổi, đầu cắt trọc chừa chỏm trước, áo vàng cũ rộng, quần soóc nâu, mặt lem nhọ
@@ -90,7 +90,7 @@ Da mặt trải phẳng, phủ KÍN khung: không tóc, không tai, không cổ,
 C. TÓC -> out/toc/
 1. den.jpg, chay.jpg, bac.jpg, 1024x1024, JPG 90: tóc nhìn sát, sợi chạy dọc từ trên xuống, kín khung, nối liền trái phải. den: đen huyền. chay: đen cháy nắng ngả nâu đỏ, khô. bac: bạc lẫn xám
 2. Mái tóc trước trán, PNG nền trong suốt, 1024x512 (xem ref/mau_toc.png): chân tóc dày kín suốt mép TRÊN, ngọn rủ xuống, dưới ngọn trong suốt, giữa trán ở 50% chiều ngang, hai đầu trái phải là tóc mai dài hơn. Tên mai_<tên>.png:
-   ti (mái ngang thưa), him (rẽ giữa), teo (ngắn lởm chởm), bi (một chỏm nhỏ giữa trán), suu (húi ngắn), lam (rẽ lệch), ban (rẽ giữa, vén sang hai bên), ba (bạc, chải ngược, chỉ lộ chân tóc), babi (bạc rối lưa thưa), dl (ngắn), nhai (xơ, lệch)
+   ti (mái ngang thưa), him (rẽ giữa), teo (ngắn lởm chởm), bi (một chỏm nhỏ giữa trán), suu (húi ngắn), lam (rẽ lệch), ban (rẽ giữa, vén sang hai bên), ba (hoa râm, chải ngược, chỉ lộ chân tóc), babi (bạc rối lưa thưa), dl (ngắn), nhai (xơ, lệch)
 3. rau_lang.png, rau_babi.png, 512x1024, nền trong suốt: chòm râu nhìn thẳng, chân râu rộng ở mép TRÊN, thon dần xuống
 
 D. DA -> out/da/tre.jpg, gia.jpg, 1024x1024, nối liền bốn mép
