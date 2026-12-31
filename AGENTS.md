@@ -33,7 +33,7 @@ Không tự gộp pull request, không đẩy thẳng lên `main`.
 
 ## Phải giữ
 
-- Hình phải do công cụ tạo ảnh vẽ thật. Không dùng file giữ chỗ, không vẽ thay bằng mã. Không có công cụ tạo ảnh thì dừng và báo ngay.
+- Hình tả thực như ảnh chụp, do công cụ tạo ảnh vẽ thật. Không dùng file giữ chỗ, không vẽ thay bằng mã. Không có công cụ tạo ảnh thì dừng và báo ngay.
 - Tự vẽ mới, không chép ảnh, tranh hay game có sẵn. Không có chữ, logo trong hình.
 - Nói thật: file nào chưa ưng hoặc chưa mở xem thì ghi rõ trong báo cáo.
 - Không kể nội dung `KICH_BAN.md` và `game/js/lines.js` cho chủ dự án, vì họ muốn được bất ngờ khi chơi.
