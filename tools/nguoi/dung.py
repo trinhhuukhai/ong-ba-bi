@@ -69,7 +69,7 @@ def ve_mep(tr, P, T, R, sau=.013):
                     run = []
             if len(run) > 1: tr.chi(run, sd)
 def lam(id):
-    t0 = time.time(); D = DO[id]; c = dict(NV[id]); h = c.pop('h'); mat_ = {'dan': 'suu', 'ba45': 'dl'}.get(id, id); f = f'{TAM}/{id}.pkl'; g = np.random.default_rng(len(id) * 7 + ord(id[0]))
+    t0 = time.time(); D = DO[id]; c = dict(NV[id]); h = c.pop('h'); mat_ = {'dan': 'suu', 'ba45': 'khach'}.get(id, id); f = f'{TAM}/{id}.pkl'; g = np.random.default_rng(len(id) * 7 + ord(id[0]))
     V = than(**c).astype(float); b = V[:13380]; s = h / (b[:, 1].max() - b[:, 1].min()); V *= s; V = phong_dau(V, id); V, G = nan_dau(V, mat_, id); G['s'] = s; H = hinh(V, G); V = tha_ngon(V); V = khep_chan(V, .075 if D['quan']['ong'] < 1 else .06); day = 0.; dy = V[:13380, 1].min(); V[:, 1] -= dy; G['e'] = G['e'] - [0, dy, 0]
     if os.path.exists(f) and not os.environ.get('MOI'): PQ, FQ, XQ, PA, FA, XA = pickle.load(open(f, 'rb'))
     else:
@@ -236,5 +236,5 @@ def xuat(id, M, X, h, skin, G, mat_, hd):
         if mk: e['M'] = {k: [ghi(np.pad(np.round(v / np.abs(v).max() * 127).astype(np.int8), ((0, 0), (0, 1)))), round(float(np.abs(v).max()), 6)] for k, v in mk.items()}
         hdr['mon'].append(e)
     j = json.dumps(hdr, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); os.makedirs(GAME + '/nguoi', exist_ok=True); open(f'{GAME}/nguoi/{id}.bin', 'wb').write(np.uint32(len(j)).tobytes() + j + bytes(buf)); print(f'  {id}: {tt} tam giác, {len(hdr["mon"])} nhóm, {(len(j) + len(buf)) // 1024} KB')
-    import lapmieng; lapmieng.sua(f'{GAME}/nguoi/{id}.bin')
+    import lapmieng; lapmieng.sua(f'{GAME}/nguoi/{id}.bin'); lapmieng.rang(f'{GAME}/nguoi/{id}.bin')
 if __name__ == '__main__': lam(sys.argv[1])

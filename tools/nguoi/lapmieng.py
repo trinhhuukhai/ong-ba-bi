@@ -1,4 +1,6 @@
-"""Xoá dấu "trong miệng" ghi nhầm lên cổ và gáy: chỉ giữ mảng nối liền với môi. Chạy: python lapmieng.py game/nguoi/*.bin"""
+"""Hai việc sau khi dựng người, chạy lại nhiều lần cũng được: python lapmieng.py game/nguoi/*.bin
+1. Xoá dấu "trong miệng" ghi nhầm lên cổ và gáy: chỉ giữ mảng nối liền với môi.
+2. Lùi hàm răng dưới vào trong, để khi há, cười, chụm môi răng không đâm qua da cằm."""
 import json, struct, sys
 import numpy as np
 XEM = '-x' in sys.argv
@@ -30,6 +32,28 @@ def sua(f):
     if tong: open(f, 'wb').write(b)
 
 
+def rang(f, le=.012):
+    b = bytearray(open(f, 'rb').read()); n = struct.unpack('<I', b[:4])[0]; H = json.loads(b[4:4 + n].decode()); o = 4 + n; k = H['dau']['k']
+    vt = lambda m: np.frombuffer(b, np.uint16, m['nv'] * 3, o + m['P']).reshape(-1, 3) / 65535 * np.array(m['sc']) + np.array(m['lo'])
+    hd = lambda m, q: np.frombuffer(b, np.int8, m['nv'] * 4, o + m['M'][q][0]).reshape(-1, 4)[:, :3] / 127 * m['M'][q][1] if q in m.get('M', {}) else np.zeros((m['nv'], 3))
+    D = next((m for m in H['mon'] if m['ma'] == 'da:dau'), None); R = next((m for m in H['mon'] if m['ma'] == 'rang'), None)
+    if not D or not R or 'M' not in R: return
+    P, Q = vt(D), vt(R); hO = hd(R, 'O'); duoi = np.abs(hO).sum(1) > 0; C = np.frombuffer(b, np.uint8, D['nv'] * 4, o + D['C']).reshape(-1, 4); I = np.frombuffer(b, np.uint16 if D['nv'] < 65536 else np.uint32, D['nt'] * 3, o + D['I']).reshape(-1, 3).astype(int)
+    c = Q[duoi].mean(0); gan = (np.abs(P[I].mean(1) - c) < np.array([.16, .22, .30]) * k).all(1) & ~(C[I, 1] > 0).any(1); I = I[gan]; lui = 0.
+    for O in (0, .35, .7, 1):
+        for r in (0, 1):
+            for w in (0, 1):
+                for mb in (0, 1):
+                    p = P + hd(D, 'O') * O + hd(D, 'R') * r + hd(D, 'W') * w + hd(D, 'B') * mb; a, u, v = (p[I[:, i]] for i in range(3)); d = (u[:, 0] - a[:, 0]) * (v[:, 1] - a[:, 1]) - (v[:, 0] - a[:, 0]) * (u[:, 1] - a[:, 1]); ok = d > 1e-10
+                    for t in (Q + hO * O)[duoi]:
+                        s = ((t[0] - a[:, 0]) * (v[:, 1] - a[:, 1]) - (v[:, 0] - a[:, 0]) * (t[1] - a[:, 1])) / np.where(ok, d, 1); z = ((u[:, 0] - a[:, 0]) * (t[1] - a[:, 1]) - (t[0] - a[:, 0]) * (u[:, 1] - a[:, 1])) / np.where(ok, d, 1); q = ok & (s >= 0) & (z >= 0) & (s + z <= 1)
+                        if q.any(): lui = max(lui, t[2] - (a[q, 2] + s[q] * (u[q, 2] - a[q, 2]) + z[q] * (v[q, 2] - a[q, 2])).max() + le * k)
+    print(H['id'], 'lùi răng dưới %.1f mm' % (lui * 1000))
+    if lui < 2e-4 or XEM: return
+    Q[duoi, 2] -= lui; lo, sc = Q.min(0), np.maximum(np.ptp(Q, axis=0), 1e-6); b[o + R['P']:o + R['P'] + R['nv'] * 6] = np.round((Q - lo) / sc * 65535).astype('<u2').tobytes(); R['lo'], R['sc'] = [round(float(x), 6) for x in lo], [round(float(x), 6) for x in sc]
+    j = json.dumps(H, ensure_ascii=False, separators=(',', ':')).encode(); j += b' ' * (-(4 + len(j)) % 4); open(f, 'wb').write(struct.pack('<I', len(j)) + j + b[o:])
+
+
 if __name__ == '__main__':
     for f in sys.argv[1:]:
-        if f != '-x': sua(f)
+        if f != '-x': sua(f); rang(f)

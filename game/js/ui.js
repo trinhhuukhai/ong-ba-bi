@@ -1,15 +1,17 @@
 // Giao diện: phụ đề, lịch bloc, bản đồ giấy, lựa chọn, bảng tạm dừng
-import * as THREE from '../vendor/three.module.js';import {MAP} from './map.js';import {SITE} from './world.js';import {clamp,dist,hash,wait} from './util.js';
+import * as THREE from '../vendor/three.module.js';import {MAP} from './map.js';import {ASSETS} from './textures.js';import {SITE} from './world.js';import {clamp,dist,hash,wait} from './util.js';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export class UI{
   constructor(){this.ms=[];this.v=new THREE.Vector3()}
-  reset(){this.obj('');this.sub();this.cnt('');this.clearMarks();$('#eyes').innerHTML='';$('#choice').hidden=true;this.choosing=false;$('#map').hidden=true;this.hidden(false);this.cap();$('#hud').hidden=false;document.body.classList.remove('bars');this.eyesN=null}
+  reset(){this.obj('');this.sub();this.cnt('');this.clearMarks();$('#eyes').innerHTML='';$('#choice').hidden=true;this.choosing=false;$('#map').hidden=true;$('#canh').classList.remove('on');this.hidden(false);this.cap();$('#hud').hidden=false;document.body.classList.remove('bars');this.eyesN=null}
   bars(v){document.body.classList.toggle('bars',v);$('#hud').style.opacity=v?0:1}
   sub(w,t,d,k){const p=$('#sub p');if(!t){p.classList.remove('on');return}p.className='on '+(k||'');p.children[0].textContent=w;p.children[1].textContent=t}
   obj(t){$('#obj').textContent=t||''}
   cnt(t){$('#cnt').textContent=t||''}
   eyes(n){const e=$('#eyes');if(!e.children.length)e.innerHTML='<span><i class="o"></i><i class="o"></i></span>'.repeat(6);[...e.querySelectorAll('i')].forEach((x,i)=>x.classList.toggle('o',i>=n))}
   toast(t,s,d=3.2){const e=$('#toast');e.innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:'');e.classList.add('on');clearTimeout(this.tt);this.tt=setTimeout(()=>e.classList.remove('on'),d*1000)}
+  // cận cảnh món vừa nhặt: ảnh hiện giữa màn hình rồi tan, không chặn việc chơi
+  canh(k,t='',d=2.6){const im=ASSETS.canh[k],e=$('#canh');if(!im)return;clearTimeout(this.ct);e.replaceChildren(im,Object.assign(document.createElement('p'),{textContent:t}));im.alt='';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');this.ct=setTimeout(()=>e.classList.remove('on'),d*1000)}
   cap(t){const e=$('#cap');if(t)e.textContent=t;e.classList.toggle('on',!!t)}
   hidden(v){$('#hid').classList.toggle('on',v)}
   prompt(t,k,hold){const e=$('#prompt');e.classList.toggle('on',!!t);if(t){const s=(hold?'Giữ: ':'')+t;if(e.children[1].textContent!==s)e.children[1].textContent=s}e.children[2].style.width=(k||0)*100+'%'}

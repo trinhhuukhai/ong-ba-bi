@@ -21,13 +21,15 @@ function gan(m,key,{vs='',vb='',fs='',mau='',np='',u={},gl=true,tham=false}){m.o
 // da và mặt
 const HINH=['O','R','W','M','B','cuoi','so','buon'];
 const sangTb=t=>t.userData.tb??=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(t.image,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let s=0;for(let i=0;i<1024;i+=4)s+=Math.pow((d[i]*.3+d[i+1]*.6+d[i+2]*.1)/255,2.2);return s/256})();
-function matDa(H,dau,U){const d=ASSETS.da[H.h<1.4?'tre':'gia'];const tile=d||canvasTex(4,4,g=>{g.fillStyle='#e0e0e0';g.fillRect(0,0,4,4)});const u={uDa:{value:lin(H.da)},uTile:{value:tile},uTb:{value:sangTb(tile)},...(dau?{uTm:U.uTm,mA:U.mA,mB2:U.mB2,uK:U.uK,uE:U.uE,uM1:U.uM1,uM2:U.uM2,uS1:U.uS1,uS2:U.uS2,uIA:U.uIA,uIB:U.uIB,uKd:{value:H.dau.k}}:{})};
+// tông ảnh mặt của từng người: tay, chân rám nắng ngả về tông này cho khỏi trắng hơn mặt
+const DAM={'ba':'b8835a','ba45':'99623c','babi':'916549','ban':'c79270','bi':'c2885f','co':'a87c5e','dan':'b97c4c','dl':'a46b43','dn':'b9825b','him':'c08659','lam':'b17d5c','lang':'b27e58','nhai':'b6835e','suu':'b97c4c','teo':'ae7144','ti':'c58d65','truong':'a8724b'};
+function matDa(H,dau,U){const d=ASSETS.da[H.h<1.4?'tre':'gia'];const tile=d||canvasTex(4,4,g=>{g.fillStyle='#e0e0e0';g.fillRect(0,0,4,4)});const u={uDa:{value:lin(H.da)},uDb:{value:lin(DAM[H.id]||H.da)},uTile:{value:tile},uTb:{value:sangTb(tile)},...(dau?{uTm:U.uTm,mA:U.mA,mB2:U.mB2,uK:U.uK,uE:U.uE,uM1:U.uM1,uM2:U.uM2,uS1:U.uS1,uS2:U.uS2,uIA:U.uIA,uIB:U.uIB,uKd:{value:H.dau.k}}:{})};
   const m=new THREE.MeshPhongMaterial({shininess:26,specular:0x2a211c});m.defines={...(dau?{USE_UV:''}:{})};
   return gan(m,dau?'dau':'da',{u,tham:true,
     vs:dau?'attribute vec3 h0,h1,h2,h3,h4,h5,h6,h7;uniform vec4 uM1,uM2,uS1,uS2;uniform vec4 uIA,uIB;uniform float uKd;varying vec2 vA,vB;':'',
     vb:dau?`vec3 d5=h5*uS2.y,d6=h6*uS2.z,d7=h7*uS2.w;transformed+=h0*uS1.x*uM1.x+h1*uS1.y*uM1.y+h2*uS1.z*uM1.z+h3*uS1.w*uM1.w+h4*uS2.x*uM2.x+d5*uM2.y+d6*uM2.z+d7*uM2.w;vec2 q=vec2(uv.x,1.-uv.y);vA=q+(d5*uIA.y+d6*uIA.z+d7*uIA.w).xy/uKd;vB=q+(d5*uIB.y+d6*uIB.z+d7*uIB.w).xy/uKd;`:'',
-    fs:`uniform vec3 uDa;uniform sampler2D uTile;uniform float uTb;${dau?'uniform vec3 uTm;uniform sampler2D mA,mB2;uniform float uK;varying vec2 vA,vB;':''}float hg;`,
-    mau:`vec3 nr=normalize(vRn+1e-5);vec3 tl=ba(uTile,vRp*vec3(5.5),nr);float ao=vC.a;float lt=dot(tl,vec3(.3,.6,.1))/uTb;hg=lt*.5;vec3 cd=uDa*mix(1.,lt,.45);cd=mix(cd*vec3(.60,.46,.42),cd,smoothstep(.0,.75,ao));`+(dau?`vec3 fa=mix(texture2D(mA,vA).rgb,texture2D(mB2,vB).rgb,uK);float fw=vC.r;cd=mix(cd,fa*mix(vec3(.82,.74,.71),vec3(1.),smoothstep(.0,.6,ao)),fw);hg=mix(hg,dot(fa,vec3(.6)),fw);float tr=vC.g;cd=mix(cd,vec3(.30,.075,.06),smoothstep(.02,.30,tr));cd=mix(cd,vec3(.018,.004,.004),smoothstep(.30,.95,tr));`:'')+(dau?'diffuseColor.rgb=mix(uTm,cd,clamp(vC.b,0.,1.));':'diffuseColor.rgb=cd;'),
+    fs:`uniform vec3 uDa,uDb;uniform sampler2D uTile;uniform float uTb;${dau?'uniform vec3 uTm;uniform sampler2D mA,mB2;uniform float uK;varying vec2 vA,vB;':''}float hg;`,
+    mau:`vec3 nr=normalize(vRn+1e-5);vec3 tl=ba(uTile,vRp*vec3(5.5),nr);float ao=vC.a;float lt=dot(tl,vec3(.3,.6,.1))/uTb;hg=lt*.5;vec3 cd=${dau?"uDa":"mix(uDa,uDb,max(smoothstep(.09,.24,abs(vRp.x)),smoothstep(.75,.35,vRp.y)))"}*mix(1.,lt,.45);cd=mix(cd*vec3(.60,.46,.42),cd,smoothstep(.0,.75,ao));`+(dau?`vec3 fa=mix(texture2D(mA,vA).rgb,texture2D(mB2,vB).rgb,uK);float fw=vC.r;cd=mix(cd,fa*mix(vec3(.82,.74,.71),vec3(1.),smoothstep(.0,.6,ao)),fw);hg=mix(hg,dot(fa,vec3(.6)),fw);float tr=vC.g;cd=mix(cd,vec3(.30,.075,.06),smoothstep(.02,.30,tr));cd=mix(cd,vec3(.018,.004,.004),smoothstep(.30,.95,tr));`:'')+(dau?'diffuseColor.rgb=mix(uTm,cd,clamp(vC.b,0.,1.));':'diffuseColor.rgb=cd;'),
     np:`normal=gon(-vViewPosition,normal,hg*${dau?'.0011':'.0011'},1.);`})}
 // vải
 const veVai={};
@@ -74,6 +76,7 @@ function hinh(id,i){const K=KHO[id],m=K.h.mon[i],b=K.b,o=K.o,n=m.nv;return(GEO[i
   return g})()}
 export const hinhTay=id=>coNguoi(id)?hinh(id,0):null;
 const CHA={hip:null,tor:'hip',head:'tor',aL:'tor',eL:'aL',wL:'eL',aR:'tor',eR:'aR',wR:'eR',lL:'hip',kL:'lL',fL:'kL',lR:'hip',kR:'lR',fR:'kR'};
+const HONG=new THREE.SphereGeometry(1,18,12),HONGM=new THREE.MeshBasicMaterial({color:0x260c0b,fog:false,side:THREE.BackSide});
 export function dungNguoi(id,o={}){const K=KHO[id];if(!K)return null;const H=K.h,G=new THREE.Group(),J={},xs=[];G.userData.h=H.h;
   for(const k in CHA){const b=new THREE.Bone();b.name=k;const p=H.xuong[k],c=CHA[k]?H.xuong[CHA[k]]:[0,0,0];b.position.set(p[0]-c[0],p[1]-c[1],p[2]-c[2]);(CHA[k]?J[CHA[k]]:G).add(b);J[k]=b;xs.push(b)}
   G.updateMatrixWorld(true);const inv=xs.map((b,i)=>{const p=H.xuong[b.name];return new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2])}),sk=new THREE.Skeleton(xs,inv);
@@ -85,6 +88,8 @@ export function dungNguoi(id,o={}){const K=KHO[id];if(!K)return null;const H=K.h
     const q=new THREE.SkinnedMesh(g,M);q.bind(sk,new THREE.Matrix4());q.boundingSphere=bs;q.castShadow=!/the|long|rang|luoi/.test(lo);q.receiveShadow=true;q.name=m.ma;G.add(q);J.luoi.push(q)});
   // mắt
   const hp=H.xuong.head;J.mat=[];for(const s of['L','R']){const e=H.mat_cau[s],q=matCau(H,e);q.position.set(e.c[0]-hp[0],e.c[1]-hp[1],e.c[2]-hp[2]);q.userData.g=[Math.asin(clamp(e.lech[0]/e.r,-1,1)),-Math.asin(clamp(e.lech[1]/e.r,-1,1))];q.rotation.order='YXZ';J.head.add(q);J.mat.push(q)}
+  // khoang tối bịt họng (chỉ thấy mặt trong), để há miệng không nhìn xuyên ra tóc sau gáy
+  const rg=H.mon.find(m=>m.ma==='rang');if(rg){const kk=H.dau.k,c=new THREE.Mesh(HONG,HONGM);c.scale.set(kk*.105,kk*.125,kk*.15);c.position.set(-hp[0],rg.lo[1]+rg.sc[1]*.5-kk*.02-hp[1],rg.lo[2]+rg.sc[2]-kk*.165-hp[2]);J.head.add(c)}
   // chỗ gắn đồ kiểu cũ (toạ độ theo người cao 1,62 m)
   const D=new THREE.Group(),e=H.dau.e,k=H.h/1.62,kd=H.dau.k/.262;D.position.set(0,e[1]+.026*kd-hp[1],e[2]-.045*kd-hp[2]);J.head.add(D);J.dau=D;const DM=new THREE.Group();DM.scale.setScalar(kd);D.add(DM);J.mu=DM;
   const nho=(b,x,y,z)=>{const g=new THREE.Group(),p=H.xuong[b];g.position.set(x-p[0],y-p[1],z-p[2]);g.scale.setScalar(k);J[b].add(g);return g};J.torG=nho('tor',0,.506*H.h,H.xuong.aL[2]);const w=H.xuong.wR,er=H.xuong.eR,q=.08*k/Math.hypot(w[0]-er[0],w[1]-er[1],w[2]-er[2]);J.tayR=nho('wR',w[0]+(w[0]-er[0])*q,w[1]+(w[1]-er[1])*q,w[2]+(w[2]-er[2])*q+.012*k);

@@ -23,7 +23,9 @@ const bap=(g,x,y,z,rz,r)=>{g.push(x,y,z,r()*6,1,.1*(r()-.5),rz);const q=.9+r()*.
 export function treoNhaBa(g){const r=rng(31);
   g.push(-2.78,1.78,-2.085,0);khung(g,'tranhCa',.46,.62);g.pop();g.push(-3.72,1.90,-2.085,0,1,0,.02);khung(g,'giayKhen',.42,.30);g.pop();g.push(-1.86,1.93,-2.085,0,1,0,-.015);khung(g,'giayKhen',.42,.30);g.pop();
   // nón và nia trên vách hồi
-  g.push(-4.385,1.92,.55,0,1,0,-PI/2);D.nonLa(g,0,0,0);g.pop();g.push(4.335,1.92,1.05,0,1,0,-PI/2);g.tien('phen',0,0,0,[[0,.012],[.34,.012],[.375,.055],[.39,.055],[.39,.040],[.35,0]],{n:26,s:.5});g.pop();
+  g.push(-4.385,1.92,.55,0,1,0,-PI/2);D.nonLa(g,0,0,0);g.pop();g.push(-4.385,1.86,-.95,0,1,0,-PI/2);g.tien('phen',0,0,0,[[0,.012],[.34,.012],[.375,.055],[.39,.055],[.39,.040],[.35,0]],{n:26,s:.5});if(D.co('nia'))D.vom(g,'nia',0,.057,0,.392,-.036,{m:4,n:30,mu:3,q:.925});g.pop();
+  if(D.co('tranhGa')){g.push(1.30,1.86,-2.085,0,1,0,.012);khung(g,'a_tranhGa',.50,.50);g.pop()}
+  if(D.co('tuAo'))D.tuAo(g,4.13,.32,1.02,-PI/2);if(D.co('chanCong'))D.chan(g,-3.02,.32+.44,-1.37,.82,.40,.25);D.mamCom(g,-2.42,.32+.44,-.62,.4);D.quatNan(g,-3.30,.32+.442,-.05,.9);D.voDat(g,4.02,.32,2.62);
   // chùm ngô giống, bện tỏi treo ở cột
   for(const[x,z]of[[-1.55,-1.06]]){g.cyl('dong',x,2.30,z,.006,.006,.10,5,{rx:1.5708});for(let i=0;i<11;i++){const a=i*2.4,l=.05+.045*(i%3);bap(g,x+cos(a)*l*.6,2.20-.035*(i%4),z+.07+sin(a)*l*.5,(r()-.5)*.5+cos(a)*.35,r)}}
   {const x=1.55,z=-1.06;g.ong('rom',Array.from({length:14},(_,i)=>[x+.006*sin(i*1.7),2.32-i*.045,z+.03]),.012,{n:6,m:2,col:.9});for(let i=0;i<20;i++){const a=i*2.1,y=2.20-i*.026,q=.024+r()*.008;g.push(x+cos(a)*.034,y,z+.045+sin(a)*.018,a);g.tien('vai',0,0,0,[[0,-q],[q*.8,-q*.75],[q,-.1*q],[q*.7,q*.7],[q*.22,q*1.3],[0,q*1.6]],{n:8,s:.5,col:[.94,.90,.84]});g.pop()}}

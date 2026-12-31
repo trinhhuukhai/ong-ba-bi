@@ -4,7 +4,7 @@ from lap import *
 AZ = np.radians([0, 35, 52, 64, 72, 80, 88, 112, 120, 150, 180]); YV = np.array([.27, .25, .19, .05, -.05, .0, .055, .055, -.10, -.27, -.30])
 class Dau:
     def __init__(s, V, G, vat=None, lui=0., gay=0., seed=1):
-        s.V, s.e, s.k = V, G['e'], G['k']; s.W = (V - s.e) / s.k; s.g = np.random.default_rng(seed); s.F = [F0[i] for i in G0['body'] if s.W[F0[i]][:, 1].min() > -.5 and s.W[F0[i]][:, 2].min() > -.75]; s.T = tam_giac(s.F); s.bv = Tia((V, s.T)); s.c = s.e + s.k * np.array([0, .10, -.17]); s.yv = YV + np.array([lui, lui * 1.1, lui * .9] + [0] * 5 + [0, gay, gay]); s.N = s.bv.Nv; s.vat = vat; s.tim_tai()
+        s.V, s.e, s.k = V, G['e'], G['k']; s.W = (V - s.e) / s.k; s.g = np.random.default_rng(seed); s.F = [F0[i] for i in G0['body'] if s.W[F0[i]][:, 1].min() > -.5 and s.W[F0[i]][:, 2].min() > -.92]; s.T = tam_giac(s.F); s.bv = Tia((V, s.T)); s.c = s.e + s.k * np.array([0, .10, -.17]); s.yv = YV + np.array([lui, lui * 1.1, lui * .9] + [0] * 5 + [0, gay, gay]); s.N = s.bv.Nv; s.vat = vat; s.tim_tai()
     def cao_toc(s, W): a = np.abs(np.arctan2(W[..., 0], W[..., 2] + .17)); return W[..., 1] - np.interp(a, AZ, s.yv)
     def tim_tai(s):   # đỉnh thuộc vành tai: không mọc tóc
         W = s.W; b = np.unique(s.T); zz = np.linspace(-.62, .30, 24); r = [np.abs(W[b][(np.abs(W[b][:, 1] - .16) < .05) & (np.abs(W[b][:, 2] - z) < .05)][:, 0]).max(initial=.02) for z in zz]; t = np.zeros(len(W), bool); t[b] = (np.abs(W[b][:, 0]) > np.interp(W[b][:, 2], zz, r) + .034) & (W[b][:, 1] < .10) & (W[b][:, 1] > -.30) & (W[b][:, 2] < -.10) & (W[b][:, 2] > -.40)
@@ -126,9 +126,9 @@ class Dau:
             d0 = s.az(s.g.normal() * .13, s.g.uniform(.33, .43)); p, d = s.diem(d0); f = dv(np.array([s.g.normal() * .28, -.25, 1.])); f = dv(f - d * (f @ d)); l = s.g.uniform(.028, .046); Q = np.array([p + d * (.001 + l * .38 * np.sin(x * 2.1)) + f * l * x + np.array([0, -.35 * l, 0]) * x * x for x in np.linspace(0, 1, 6)]); P_, T_, U_ = dai(Q, dv(np.cross(f, d)), .010, s.g.integers(2, 8)); B.append((P_, T_, U_, np.repeat([d], len(P_), 0), s.g.uniform(.8, 1.1)))
         return [s.gom(B)]
     def xoa(s, L=.13, so=70, day=.004, day_dac=.7, a0=.9):   # tóc già xoã sau gáy
-        R = s.huong((0, -.22, -.5)); O = s.keo_ve(R, day, 8, 40, day_dac=day_dac); B = []
-        for q in range(so):
-            a = s.g.uniform(a0, np.pi) * s.g.choice([1, -1]); y = np.interp(abs(a), AZ, s.yv) + s.g.uniform(.02, .16); d = s.az(a, y); p, d = s.diem(d, .003); l = L * s.g.uniform(.5, 1.15); ho = dv(np.array([d[0], 0, d[2]])); Q = np.array([p + ho * (.010 * np.sin(min(1, x * 2) * 1.5) + s.g.normal() * .001) + np.array([0, -l * x, 0]) + np.array([s.g.normal() * .001, 0, s.g.normal() * .001]) * x for x in np.linspace(0, 1, 8)]); P, T, UV = dai(Q, dv(np.cross(ho, [0, 1, 0])), .016, s.g.integers(2, 8)); B.append((P, T, UV, np.repeat([ho], len(P), 0), s.g.uniform(.75, 1.15)))
+        R = s.huong((0, -.22, -.5)); O = s.keo_ve(R, day, 8, 110, w=(.005, .010), day_dac=day_dac); B = []
+        for q in range(int(so * 3)):
+            a = s.g.uniform(a0, np.pi) * s.g.choice([1, -1]); y = np.interp(abs(a), AZ, s.yv) + s.g.uniform(.02, .16); d = s.az(a, y); p, d = s.diem(d, .003 + s.g.uniform(0, .004)); l = L * s.g.uniform(.5, 1.15); lu = s.g.uniform(0, 6.3); tn = np.array([-np.cos(a), 0, np.sin(a)]); ho = dv(np.array([d[0], 0, d[2]])); Q = np.array([p + ho * (.010 * np.sin(min(1, x * 2) * 1.5) + s.g.normal() * .001) + np.array([0, -l * x, 0]) + np.array([s.g.normal() * .001, 0, s.g.normal() * .001]) * x + tn * .0035 * x * np.sin(x * 5 + lu) for x in np.linspace(0, 1, 8)]); P, T, UV = dai(Q, dv(np.cross(ho, [0, 1, 0]) + ho * s.g.normal() * .3), .0068 * np.interp(np.linspace(0, 1, 8), [0, .3, 1], [.8, 1.1, .45]), s.g.integers(3, 8)); B.append((P, T, UV, np.repeat([dv(ho + tn * s.g.normal() * .4)], len(P), 0), s.g.uniform(.50, 1.12)))
         return O + [s.gom(B)]
     def vanh(s, yt, ys, hon, m=60):   # vòng ôm đầu: cao yt trước trán, ys sau gáy (khung W), cách da hon mét
         a = np.linspace(-np.pi, np.pi, m + 1); D = np.array([(lambda p, d: p + dv(d * [1, 0, 1]) * hon)(*s.diem(s.az(t, ys + (yt - ys) * (np.cos(t) * .5 + .5)))) for t in a]); D[-1] = D[0]
@@ -151,12 +151,13 @@ class Dau:
         O = [s.tron(R, 'mu', mat, m)]; b = [c + (E - c) * [f, 0, f] + (E - c) * [0, .85, 0] + up * y for f, y in ((1.0, .012), (1.022, .0125), (1.018, .030), (1.0, .031))]; O.append(s.tron(b, 'mu', mat, m)); top = c + up * H; P, T, UV = tam_luoi(14, 6, lambda u, v: top + np.array([np.sin(u * 6.2832) * .010 * np.cos(v * 1.57), -.002 + .006 * np.sin(v * 1.57), np.cos(u * 6.2832) * .010 * np.cos(v * 1.57)])); O.append(mon('mu', mat, P, T, 'head')); return O
     def rau(s, L, so=36, rong=.05, MO=None, ria=True):   # râu cằm từng lọn
         B = []; md = []
-        for q in range(so + (14 if ria else 0)):
+        so = int(so * 3.2)
+        for q in range(so + (44 if ria else 0)):
             r = q >= so; x = s.g.normal() * rong * .5 if not r else s.g.choice([1, -1]) * s.g.uniform(.03, .085); y = s.g.uniform(-.40, -.315) if not r else -.165 - abs(x) * .25; o = s.e + s.k * np.array([x, y, 1.5]); p, n = s.bv.ban(o, (0, 0, -1))
             if p is None: continue
-            l = (L * s.g.beta(2.2, 1.6) * 1.15 * (1 - min(.7, abs(x) / rong * .6)) + .02) if not r else .035 * s.g.uniform(.6, 1.2); Q = np.array([p + np.array([x * s.k * ((-.55 * t ** 1.3 + .25 * np.sin(t * 5 + q)) if not r else .5 * t), -l * t, (.016 if not r else .004) * np.sin(min(1, t * 2.2) * 1.4) - .012 * t * t * (not r)]) + np.array([0, 0, .0008]) for t in np.linspace(0, 1, 9)]); Q[1:] += np.cumsum(s.g.normal(size=(8, 3)) * np.array([.0017, 0, .0013]), 0); P, T, UV = dai(Q, np.array([1., 0, .15 * np.sign(x)]), (.0105 if not r else .007) * np.interp(np.linspace(0, 1, 9), [0, .3, 1], [.8, 1.1, .5]), s.g.integers(3, 8), v0=.05 if not r else .4); m = mon('rau', 'the', P, T, 'head', UV, np.hstack([np.full((len(P), 3), s.g.uniform(.8, 1.15)), np.ones((len(P), 1))]), np.repeat([[x * 4, .1, 1.]], len(P), 0) / np.linalg.norm([x * 4, .1, 1.]))
+            l = (L * s.g.beta(2.2, 1.6) * 1.15 * (1 - min(.7, abs(x) / rong * .6)) + .02) if not r else .035 * s.g.uniform(.6, 1.2); Q = np.array([p + np.array([x * s.k * ((-.55 * t ** 1.3 + .25 * np.sin(t * 5 + q)) if not r else .5 * t), -l * t, (.016 if not r else .004) * np.sin(min(1, t * 2.2) * 1.4) - .012 * t * t * (not r)]) + np.array([0, 0, .0008]) for t in np.linspace(0, 1, 9)]); lu = s.g.uniform(0, 6.3); Q[1:] += np.cumsum(s.g.normal(size=(8, 3)) * np.array([.0013, 0, .0011]), 0) + (.0022 * np.sin(np.linspace(.2, 1, 8) * s.g.uniform(4, 9) + lu))[:, None] * [1, 0, .6]; Q[:, 2] -= s.g.uniform(0, .006) * (not r) * np.linspace(0, 1, 9); P, T, UV = dai(Q, np.array([1., 0, .15 * np.sign(x)]), (.0050 if not r else .0030) * np.interp(np.linspace(0, 1, 9), [0, .3, 1], [.8, 1.1, .35]) * s.g.uniform(.6, 1.3), s.g.integers(4, 8), v0=.05 if not r else .4); m = mon('rau', 'the', P, T, 'head', UV, np.hstack([np.repeat(np.linspace(.62, 1.08, 9), 2)[:, None] * s.g.uniform(.55, 1.12) * np.ones((1, 3)), np.ones((len(P), 1))]), np.repeat([[x * 4 + s.g.normal() * .35, .1, 1.]], len(P), 0) / np.linalg.norm([x * 4, .1, 1.]))
             if MO is not None:
-                j = np.argmin(np.linalg.norm(s.V[:13380] - p, axis=1))
+                j = np.argmin(np.linalg.norm(s.V[:13380] - p, axis=1) + 9. * (s.N[:13380, 2] < .30))   # chỉ bám da ngoài, không bám mặt trong của môi
                 for kk, a in MO.items(): m['M'][kk] = np.repeat(a[j][None], len(P), 0)
             B.append(m)
         return [gop(B)]

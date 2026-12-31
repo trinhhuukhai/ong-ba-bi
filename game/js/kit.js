@@ -22,7 +22,7 @@ export async function lead(G,a,x,z,{sp=2.7,r=5.5,label,far=11,mark=true}={}){con
   try{await G.until(()=>{const d=dist(p.x,p.z,a.p.x,a.p.z);if(!done){a.spd=d>far?0:d>far*.65?sp*.8:d<3.4?sp*1.25:sp}a.look=d>far||done?p:null;return done&&d<r})}finally{m?.off();a.look=null}}
 export function mesh(G,g,c,x,y,z,o={}){const m=new THREE.Mesh(g,c.isMaterial?c:new THREE.MeshLambertMaterial({color:c,...o}));m.position.set(x,y,z);m.castShadow=true;G.scene.add(m);G.props.push(m);return m}
 export const build=fn=>()=>{const g=new Geo();fn(g);return g};
-export const giayKeo=build(g=>{g.box('do_',0,.012,0,.17,.012,.13,{ry:.4,col:1.25});g.box('do_',.05,.02,.03,.07,.02,.1,{ry:1.1,col:.8});g.box('daong',-.03,.012,-.02,.07,.05,.06,{ry:.8})});
+export const giayKeo=build(g=>{if(D.co('giayKeo'))return D.giayKeo(g);g.box('do_',0,.012,0,.17,.012,.13,{ry:.4,col:1.25});g.box('do_',.05,.02,.03,.07,.02,.1,{ry:1.1,col:.8});g.box('daong',-.03,.012,-.02,.07,.05,.06,{ry:.8})});
 export const dep=build(g=>D.depTre(g));
 export const nonLa=build(g=>D.nonLa(g));
 export const taiNai=build(g=>{g.box('vai',0,.16,0,.42,.3,.24,{col:[.55,.38,.3]})});

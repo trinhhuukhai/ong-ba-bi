@@ -21,7 +21,7 @@ export function quatHom(g,x,y,z,ry=0){g.push(x,y,z,ry);const c=1.30;for(const u 
   g.push(.22,.50,.36,0,1,.55);g.box('go',0,0,0,.44,.03,.42,{col:.7});for(const e of[-1,1])g.box('go',e*.21,.0,0,.025,.10,.42,{col:.62});g.pop();g.pop()}
 // trục đá lăn lúa
 export function trucLan(g,x,y,z,ry=0){g.push(x,y,z,ry);const P=[[0,-.42],[.20,-.42],[.225,-.40]];for(let i=0;i<=16;i++)P.push([.225+.012*(i%2),-.38+i*.0475]);P.push([.225,.40],[.20,.42],[0,.42]);g.tien('xm',0,.235,0,P,{n:26,rz:1.5708,col:.92,s:1.1});for(const e of[-1,1]){g.vat('go',e*.50,.17,.22,.075,.11,.98,{col:.62,s:1.1});g.tien('sanh',e*.46,.235,0,[[0,-.06],[.02,-.06],[.02,.06],[0,.06]],{n:8,rz:1.5708,col:[.3,.26,.24]})}for(const u of[-.24,.68])g.vat('go',0,.18,u,1.08,.085,.075,{col:.66,s:1.1});g.ong('rom',[[-.3,.24,.70],[-.05,.20,.98],[.12,.05,1.05],[.3,.02,.92]],.013,{n:6,m:4,col:.9});g.pop()}
-function baoTai(g,x,y,z,ry,k,r){const c=.85+r()*.3;g.push(x,y,z,ry,2.0,(r()-.5)*.08,(r()-.5)*.08);D.goi(g,0,0,0,.44,.27,[.37*c,.26*c,.135*c]);g.pop()}
+function baoTai(g,x,y,z,ry,k,r){const c=.85+r()*.3;g.push(x,y,z,ry,2.0,(r()-.5)*.08,(r()-.5)*.08);D.goi(g,0,0,0,.44,.27,D.co('baoThoc')?[c,c,c]:[.37*c,.26*c,.135*c],0,D.co('baoThoc')?'a_baoThoc':'vai');g.pop()}
 export function khoThoc(){const g=new Geo(),r=rng(77);
   g.box('gach',0,-.4,0,15,.7,7,{top:'san'});g.box('voiVang',0,.3,-.3,14,3.6,5.6,{s:3,bot:.6});
   // chân tường, trụ, gờ
