@@ -1,80 +1,38 @@
-# Kết quả nhận hàng: 26/76 đạt
+# Kết quả nhận hàng
 
-| File | Kết quả | Cần sửa |
-|---|---|---|
-| ngoi | đạt |  |
-| gach | đạt |  |
-| daong | đạt |  |
-| san | đạt |  |
-| voiVang | đạt |  |
-| voiTrang | đạt |  |
-| voiXanh | đạt |  |
-| xm | đạt |  |
-| rom | đạt |  |
-| phen | đạt |  |
-| coi | đạt |  |
-| go | đạt |  |
-| vo | đạt |  |
-| cau | đạt |  |
-| coNen | đạt |  |
-| dat | đạt |  |
-| bun | đạt |  |
-| laTan | đạt |  |
-| laTre | đạt |  |
-| laCau | đạt |  |
-| laChuoi | đạt |  |
-| bui | đạt |  |
-| co | đạt |  |
-| luaXanh | đạt |  |
-| luaChin | đạt |  |
-| toi | đạt |  |
-| ti_thuong | thiếu | chưa có file |
-| ti_cuoi | thiếu | chưa có file |
-| ti_so | thiếu | chưa có file |
-| ti_buon | thiếu | chưa có file |
-| ti_noi | thiếu | chưa có file |
-| ba_thuong | thiếu | chưa có file |
-| ba_cuoi | thiếu | chưa có file |
-| ba_so | thiếu | chưa có file |
-| ba_buon | thiếu | chưa có file |
-| ba_noi | thiếu | chưa có file |
-| teo_thuong | thiếu | chưa có file |
-| teo_cuoi | thiếu | chưa có file |
-| teo_so | thiếu | chưa có file |
-| teo_buon | thiếu | chưa có file |
-| teo_noi | thiếu | chưa có file |
-| him_thuong | thiếu | chưa có file |
-| him_cuoi | thiếu | chưa có file |
-| him_so | thiếu | chưa có file |
-| him_buon | thiếu | chưa có file |
-| him_noi | thiếu | chưa có file |
-| bi_thuong | thiếu | chưa có file |
-| bi_cuoi | thiếu | chưa có file |
-| bi_so | thiếu | chưa có file |
-| bi_buon | thiếu | chưa có file |
-| bi_noi | thiếu | chưa có file |
-| suu_thuong | thiếu | chưa có file |
-| suu_cuoi | thiếu | chưa có file |
-| suu_so | thiếu | chưa có file |
-| suu_buon | thiếu | chưa có file |
-| suu_noi | thiếu | chưa có file |
-| lam_thuong | thiếu | chưa có file |
-| lam_cuoi | thiếu | chưa có file |
-| lam_so | thiếu | chưa có file |
-| lam_buon | thiếu | chưa có file |
-| lam_noi | thiếu | chưa có file |
-| truong_thuong | thiếu | chưa có file |
-| truong_cuoi | thiếu | chưa có file |
-| truong_so | thiếu | chưa có file |
-| truong_buon | thiếu | chưa có file |
-| truong_noi | thiếu | chưa có file |
-| lang_thuong | thiếu | chưa có file |
-| lang_cuoi | thiếu | chưa có file |
-| lang_so | thiếu | chưa có file |
-| lang_buon | thiếu | chưa có file |
-| lang_noi | thiếu | chưa có file |
-| babi_thuong | thiếu | chưa có file |
-| babi_cuoi | thiếu | chưa có file |
-| babi_so | thiếu | chưa có file |
-| babi_buon | thiếu | chưa có file |
-| babi_noi | thiếu | chưa có file |
+| Phần | Đạt | Chưa đạt | Còn thiếu |
+|---|---|---|---|
+| 1 | 26/26 | 0 | 0 |
+| 2A | 0/91 | 0 | 91 |
+| 2B | 0/70 | 0 | 70 |
+| 3 | 0/36 | 0 | 36 |
+| 4 | 0/4 | 0 | 4 |
+
+| Phần | File | Kết quả | Cần sửa |
+|---|---|---|---|
+| 1 | tex/ngoi | đạt |  |
+| 1 | tex/gach | đạt |  |
+| 1 | tex/daong | đạt |  |
+| 1 | tex/san | đạt |  |
+| 1 | tex/voiVang | đạt |  |
+| 1 | tex/voiTrang | đạt |  |
+| 1 | tex/voiXanh | đạt |  |
+| 1 | tex/xm | đạt |  |
+| 1 | tex/rom | đạt |  |
+| 1 | tex/phen | đạt |  |
+| 1 | tex/coi | đạt |  |
+| 1 | tex/go | đạt |  |
+| 1 | tex/vo | đạt |  |
+| 1 | tex/cau | đạt |  |
+| 1 | tex/coNen | đạt |  |
+| 1 | tex/dat | đạt |  |
+| 1 | tex/bun | đạt |  |
+| 1 | tex/laTan | đạt |  |
+| 1 | tex/laTre | đạt |  |
+| 1 | tex/laCau | đạt |  |
+| 1 | tex/laChuoi | đạt |  |
+| 1 | tex/bui | đạt |  |
+| 1 | tex/co | đạt |  |
+| 1 | tex/luaXanh | đạt |  |
+| 1 | tex/luaChin | đạt |  |
+| 1 | tex/toi | đạt |  |

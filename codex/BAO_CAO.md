@@ -1,5 +1,13 @@
 # Báo cáo của Codex
 
+## Lượt 2 · Đối chiếu phản hồi Phần 1 · 31/12/2026
+
+**Claude đã nhận đủ 26/26 ảnh và không yêu cầu vẽ lại tệp nào.** Mình đã đối chiếu [bình luận trong PR #1](https://github.com/trinhhuukhai/ong-ba-bi/pull/1#issuecomment-8258930932) với [PHAN_HOI.md](PHAN_HOI.md) và giữ nguyên toàn bộ ảnh ở commit `0755831`.
+
+- Đã kiểm tra lại tên, kích thước, định dạng, độ trong suốt và xem lại 17 bản lát cùng 9 bản ghép nền. Công cụ `nap_codex.py` mới nhận đủ [26 ảnh Phần 1](KIEM_TRA.md), không có tệp lỗi hoặc thiếu.
+- Claude sẽ dịch ngang nửa viên sau mỗi lần lặp dọc của `daong.jpg` trong game và đang tích hợp `luaXanh.png`, `luaChin.png`. Không còn câu hỏi mở về Phần 1.
+- Phần 2A gồm 91 tệp theo [hướng dẫn mới](PROMPT_CODEX.md). Phần này sẽ có nhánh và PR riêng. Các tệp của những phần sau nằm ngoài phạm vi PR #1.
+
 ## Lượt 1 · Phần 1 · 31/12/2026
 
 **Đã làm**
