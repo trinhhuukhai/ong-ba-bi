@@ -1,10 +1,10 @@
 """Render nhánh lá (có nền trong suốt) cho tán cây: nhãn, xoan, đa. Từng lá là một mặt cong thật, gân vẽ bằng numpy.
-Cách chạy: <python có bpy> canh.py <thư mục ra> [loài…]   →  laNhan.webp, laXoan.webp, laDa.webp"""
+Cách chạy: <python có bpy> canh.py <thư mục ra> [loài…]   →  laNhan.webp, laXoan.webp, laDa.webp (nhánh, nhìn gần), tanNhan.webp, tanXoan.webp, tanTre.webp (cả chùm tán, nhìn xa)"""
 import sys, math, os, random, tempfile
 import numpy as np, bpy
 from mathutils import Vector, Matrix
 from PIL import Image
-ra = sys.argv[1]; chon = sys.argv[2:] or ['laNhan', 'laXoan', 'laDa']; tam = tempfile.mkdtemp()
+ra = sys.argv[1]; chon = sys.argv[2:] or ['laNhan', 'laXoan', 'laDa', 'tanNhan', 'tanXoan', 'tanTre']; tam = tempfile.mkdtemp()
 
 def anh_la(ten, goc, gan, so_gan, rang=0, seed=1):
     """ảnh một chiếc lá: u ngang, v dọc; kênh A là hình lá"""
@@ -88,7 +88,22 @@ def da(G, r):
             t = (P[min(e + 1, 10)] - P[e - 1]).normalized(); w = math.atan2(t.y, t.x); h = (1 if e % 2 else -1) if e < 10 else 0; a = w + h * r.uniform(.6, 1.15); d = Vector((math.cos(a), math.sin(a), r.uniform(-.25, .2))); c = r.uniform(.76, 1.15); non = (1.3, 1.22, .72) if e >= 9 and r.random() < .5 else (1, 1, 1); p2 = P[e] + d.normalized() * .018
             G.ong([P[e], p2], [.0022, .0018], (.38, .42, .16, 1)); G.la(p2, d, nghieng(r, .55), r.uniform(.090, .125), r.uniform(.052, .066), (non[0] * c, non[1] * c, non[2] * c, 1), r.uniform(.1, .6), r.uniform(.1, .35))
 
-LOAI = {'laNhan': (nhan, ((.105, .185, .050), (.36, .44, .18), 9, 0), 7), 'laXoan': (xoan, ((.175, .275, .070), (.42, .52, .22), 7, 14), 3), 'laDa': (da, ((.090, .170, .045), (.45, .52, .24), 8, 0), 5)}
+def tan(G, r, so, dai, bet, R=(.62, .50), mang=26, ru=.35, tua=.10, day=1.0):
+    """chùm tán nhìn từ xa: nhiều nhánh nhỏ mọc toả từ trong ra ngoài một khối méo, lá bám dọc nhánh"""
+    B = [(0, 0, .1, .8)] + [(math.cos(i / 7 * math.tau + .3) * R[0] * r.uniform(.42, .66), math.sin(i / 7 * math.tau + .3) * R[1] * r.uniform(.42, .66), r.uniform(-.2, .2), r.uniform(.50, .74)) for i in range(7)]
+    for i in range(so):
+        b = r.choice(B); a = r.uniform(0, math.tau); h = r.uniform(-.9, 1); c = math.sqrt(max(0, 1 - h * h)); d = Vector((math.cos(a) * c, h, math.sin(a) * c * .8 + .25)).normalized(); xa = r.uniform(.55, 1.0) ** .5
+        p = Vector((b[0] + d.x * R[0] * b[3] * .62 * xa, b[1] + d.y * R[1] * b[3] * .62 * xa, b[2] + d.z * .32 * xa)); huong = (d + Vector((r.uniform(-.5, .5), r.uniform(-.5, .3) - ru, r.uniform(-.2, .3)))).normalized()
+        sau = min(1, max(.0, (xa - .74) / .26)); toi = (.50 + .5 * sau) * (.72 + .28 * min(1, max(0, (p.y / R[1] + 1) * .62))); non = r.random() < tua; m = (1.30, 1.25, .72) if non else (1, 1, 1)
+        for e in range(mang):
+            q = p + huong * (e * dai * .16) + Vector((0, -ru * .010 * e * e * dai, 0)); g = r.uniform(0, math.tau); w = Vector((math.cos(g), math.sin(g), r.uniform(-.2, .5))); D = (huong * 1.1 + w * .95 + Vector((0, -ru * .5, 0))).normalized(); k = toi * r.uniform(.78, 1.2) * day
+            G.la(q, D, (Vector((0, .45, 1)) + w * .55).normalized(), dai * r.uniform(.75, 1.2), dai * bet * r.uniform(.8, 1.15), (m[0] * k, m[1] * k, m[2] * k, 1), r.uniform(.1, .6), .3)
+def tanNhan(G, r): tan(G, r, 620, .078, .40, mang=7, ru=.22)
+def tanXoan(G, r): tan(G, r, 470, .052, .40, R=(.64, .40), mang=10, ru=.55, tua=.16, day=1.06)
+def tanTre(G, r): tan(G, r, 185, .125, .15, R=(.56, .60), mang=9, ru=.8, tua=.25, day=1.05)
+
+LOAI = {'laNhan': (nhan, ((.105, .185, .050), (.36, .44, .18), 9, 0), 7), 'laXoan': (xoan, ((.175, .275, .070), (.42, .52, .22), 7, 14), 3), 'laDa': (da, ((.090, .170, .045), (.45, .52, .24), 8, 0), 5),
+    'tanNhan': (tanNhan, ((.095, .170, .046), (.30, .40, .16), 7, 0), 11), 'tanXoan': (tanXoan, ((.165, .260, .070), (.40, .50, .22), 5, 0), 12), 'tanTre': (tanTre, ((.190, .270, .075), (.46, .52, .26), 3, 0), 13)}
 for ten in chon:
     bpy.ops.wm.read_factory_settings(use_empty=True); fn, (goc, gan, sg, rang), sd = LOAI[ten]; r = random.Random(sd); G = Luoi(); fn(G, r)
     # màu trên là tuyến tính, đổi sang sRGB khi lưu ảnh lá

@@ -23,6 +23,10 @@ Hai phần đã đổi so với bản trước, đọc lại trong `PROMPT_CODEX
 
 Ảnh mẫu ánh sáng cho PHẦN 2C đã có đủ 8 tấm trong `ref/anhsang/`.
 
+## Đồ Claude vừa dựng lại trong đêm 31/12
+
+Áo tơi, bị cói, quai bện, gậy tre của ông Ba Bị; bù nhìn; xe ca; thuyền có mui; cột loa; mộ; nhà hoang. Tất cả là khối thật, chất liệu vẽ bằng canvas. PHẦN 3 không cần vẽ lại các món này nữa. Món nào Codex đã vẽ xong thì cứ đẩy lên, ảnh đẹp hơn sẽ thay vào.
+
 ## Ảnh PHẦN 1 đang được dùng thế nào
 
 - Tường, ngói, gạch, gỗ, rơm: lấy luôn ảnh làm mặt gồ ghề, thêm loang bẩn và vữa tróc bằng shader. Ảnh `ngoi.jpg` được cắt thành từng hàng ngói thật.

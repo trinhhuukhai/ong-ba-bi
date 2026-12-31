@@ -1,5 +1,5 @@
 // Nhân vật: người, ông Ba Bị, trâu, gà, chó... dựng bằng khối, cử động bằng tay
-import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {napVat,coVat,dungVat} from './vat.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';
+import {aoToi,quaiBen,gayTre} from './aotoi.js';import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {napVat,coVat,dungVat} from './vat.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),cache={};const M=c=>cache[c]??=mat(c);
 const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,typeof m==='number'?M(m):m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
 // chi tròn hai đầu; đầu người thon cằm
@@ -48,19 +48,19 @@ export class Actor{
     this.extra?.(dt,t)}
 }
 // ---------- Ông Ba Bị
-export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',mai:young?'lam':'babi',h:young?1.74:1.98,skin:young?0xa87248:0x8a6a4e,top:young?0x54402e:0x352a20,pants:0x28201a,xan:true,sleeve:true,thin:true,male:true,va:5,crop:young,lui:true,face:young?{sad:true,mustache:true}:{age:1,sad:true,blush:false},hair:young?0x1a1410:0xc4beb0,rau:0xc4beb0,rauDai:.3,beard:!young,seed:17});const plain=m=>{const c=m.clone();c.vertexColors=false;c.onBeforeCompile=m.onBeforeCompile;return c};mats={...mats,toi:plain(mats.toi),coi:plain(mats.coi)};mats.toi.side=THREE.DoubleSide;const J=A.J,G=A.g;A.bent=young?.12:.34;A.eyes=[];
+export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',mai:young?'lam':'babi',h:young?1.74:1.98,skin:young?0xa87248:0x8a6a4e,top:young?0x54402e:0x352a20,pants:0x28201a,xan:true,sleeve:true,thin:true,male:true,va:5,crop:young,lui:true,face:young?{sad:true,mustache:true}:{age:1,sad:true,blush:false},hair:young?0x1a1410:0xc4beb0,rau:0xc4beb0,rauDai:.3,beard:!young,seed:17});const vlGoc=mats,plain=m=>{const c=m.clone();c.vertexColors=false;c.onBeforeCompile=m.onBeforeCompile;return c};mats={...mats,toi:plain(mats.toi),coi:plain(mats.coi)};mats.toi.side=THREE.DoubleSide;mats.coi.bumpMap=mats.coi.map;mats.coi.bumpScale=3.2;const J=A.J,G=A.g;A.bent=young?.12:.34;A.eyes=[];
   if(!young){// áo tơi lá, nón mê
-    for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(i?.2+i*.05:.115,.40+i*.08,.56+i*.18,26,1,true);const m=new THREE.Mesh(g,mats.toi);m.position.set(0,.285-i*.2,-.02);m.castShadow=true;(J.torG||J.tor).add(m)}
+    (J.torG||J.tor).add(aoToi().mesh(vlGoc))
     const n=nonMe(.38,.21);n.position.set(0,.062,-.012);n.rotation.x=-.1;(J.mu||J.dau).add(n);A.non=n}
   const coi=mats.coi,ey=new THREE.MeshBasicMaterial({color:young?0x0c0806:0x0c0806});A.sacks=[];
-  const sack=(x,y,z,ry)=>{const S=new THREE.Group();S.position.set(x,y,z);S.rotation.y=ry;const g=new THREE.SphereGeometry(.33,14,12);const p=g.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i);const q=1+.12*Math.sin(p.getX(i)*14+z*9)*Math.cos(p.getZ(i)*11);p.setXYZ(i,p.getX(i)*q*(yy>.18?.72:1),yy*1.24,p.getZ(i)*q*.92*(yy>.18?.72:1))}g.computeVertexNormals();const b=new THREE.Mesh(g,coi);b.castShadow=true;S.add(b);S.add(mesh(new THREE.TorusGeometry(.17,.035,6,14).rotateX(1.57),mat(0x7a5c34),0,.38,0));
-    for(let i=0;i<3;i++){const t=new THREE.TorusGeometry(.2,.014,5,14,Math.PI);const q=mesh(t,mat(0x8e6c3c),0,.38,0);q.rotation.y=i*1.05;S.add(q)}
+  const sack=(x,y,z,ry)=>{const S=new THREE.Group();S.position.set(x,y,z);S.rotation.y=ry;const g=new THREE.SphereGeometry(.33,40,30);const p=g.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i);const q=1+.12*Math.sin(p.getX(i)*14+z*9)*Math.cos(p.getZ(i)*11);p.setXYZ(i,p.getX(i)*q*(yy>.18?.72:1),yy*1.24,p.getZ(i)*q*.92*(yy>.18?.72:1))}g.computeVertexNormals();const b=new THREE.Mesh(g,coi);b.castShadow=true;S.add(b);
+    S.add(quaiBen().mesh(vlGoc));
     for(let c=0;c<2;c++)for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.021,8,6),new THREE.MeshBasicMaterial({color:0x000000}));e.scale.set(1.35,1,.5);const a=(c?.5:-.42)+s*.13;e.position.set(Math.sin(a)*.325,.05+c*.1,Math.cos(a)*.312);S.add(e);A.eyes.push(e)}
     S.ry0=ry;(J.torG||J.tor).add(S);A.sacks.push(S);return S};
   A.truoc=v=>{A.sacks[0].rotation.y=v?-.75:A.sacks[0].ry0;A.sacks[1].rotation.y=v?.75:A.sacks[1].ry0};   // xoay bị cho mắt nhìn ra trước
   sack(-.42,.12,-.18,-1.9);sack(.42,.12,-.18,1.9);sack(0,.3,-.42,3.14);
   for(const s of[-1,1]){const N=!!J.moi,t=mesh(new THREE.TorusGeometry(.3,.02,8,40).scale(N?.62:1,N?.93:1.1,.75),mat(0x8e6c3c),s*(N?.085:.06),N?.275:.3,N?-.02:0);t.rotation.set(0,1.57,s*(N?.30:.5));(J.torG||J.tor).add(t)}
-  const st=mesh(cap(.02,.026,1.75,6),0x4c3a24,0,.62,.06);(J.tayR||J.eR).add(st);st.position.set(0,J.moi?0:-.27,J.moi?0:.04);st.geometry.translate(0,.75,0);A.stick=st;
+  const st=gayTre(1.80).mesh(vlGoc);st.children.length?st.children.forEach(o=>o.position.y-=.13):0;(J.tayR||J.eR).add(st);st.position.set(0,J.moi?0:-.27,J.moi?0:.04);A.stick=st;
   A.glow=young?0:1;A.nEyes=12;A.eyeCol=new THREE.Color(1.6,1.15,.5);
   A.extra=(dt,t)=>{for(let i=0;i<12;i++){const c=i>>1,bl=Math.sin(t*.9+c*2.3)>.985||Math.sin(t*1.7+c*5.1)>.992?0:1;const on=i<A.nEyes?A.glow*bl:0;A.eyes[i].material.color.copy(A.eyeCol).multiplyScalar(on*(.75+.25*Math.sin(t*2+c)));A.eyes[i].scale.y=bl?1:.1;A.eyes[i].visible=i<A.nEyes&&(A.glow>0)}
     J.aR.rotation.x=-.75+Math.sin(A.ph)*.22*(A.path||A.fake?1:0);J.eR.rotation.x=-.55;st.rotation.x=1.3-A.bent;if(A.pointing){J.aR.rotation.x=-1.6;J.eR.rotation.x=0}};

@@ -35,5 +35,6 @@ export const DANG={nhan:[10,31,47],xoan:[11,26],tre:[12,33],cau:[8,15],chuoi:[9,
 // nhà: bản xa là mẫu đơn giản, bản gần đủ chi tiết
 for(const k of['nhaVang','nhaTrang','nhaXanh','nhaGach','nhaTranh','nhaBang','bep','cayRom','truCong','raoTre','tuongGach','tuongDaOng'])P[k+'~']=P[k];
 Object.assign(P,{nhaVang:()=>N.nhaNgoi('voiVang',{sd:3}),nhaTrang:()=>N.nhaNgoi('voiTrang',{sd:4}),nhaXanh:()=>N.nhaNgoi('voiXanh',{sd:5,cua:[.7,1.05,1.0]}),nhaGach:()=>N.nhaNgoi('gach',{sd:7}),nhaTranh:()=>N.nhaTranh(),nhaBang:()=>N.nhaBang(),bep:()=>N.bep(),cayRom:()=>N.cayRom(),truCong:()=>N.truCong(),raoTre:()=>N.raoTre(),tuongGach:()=>N.tuong(0),tuongDaOng:()=>N.tuong(1)});
+P['chum~']=()=>{const g=new Geo();g.tien('men',0,0,0,[[.27,0],[.40,.20],[.48,.50],[.39,.72],[.33,.78],[.385,.825],[.32,.80]],{n:10,mau:D.men});g.tien('men',0,0,0,[[0,.62],[.40,.62]],{n:8,col:[.10,.10,.09]});return g};
 for(const k in DANG)DANG[k].forEach((sd,i)=>{P[k+(i||'')]=()=>C[k](sd);P[k+(i||'')+'~']=()=>C[k](sd,true)});
 export const H0={cau:6.6,chuoi:3.4,nhan:5,xoan:6.6,tre:6,bui:1.2};

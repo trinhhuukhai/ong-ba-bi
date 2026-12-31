@@ -3,16 +3,23 @@ import {dongThoc,THREE,SITE,loc,L,V3,B,BH,ang,yaw,AM,scene,stand,hide,put,mv,ste
 const by=SITE.nhaBa.ry;
 export const HTX=loc(SITE.htx,0,4.6),DA=[50,157];
 const xeKeo=(G,x,z,ry)=>G.item(L.xeKeo,x,z,undefined,ry);
+// bụi đường bốc lên sau bánh xe
+let anhBui;function buiDuong(G){anhBui??=canvasTex(64,64,q=>{const a=q.createRadialGradient(32,32,2,32,32,31);a.addColorStop(0,'rgba(255,255,255,.6)');a.addColorStop(.5,'rgba(255,255,255,.22)');a.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=a;q.fillRect(0,0,64,64)});const N=46,S=[];for(let i=0;i<N;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:anhBui,color:0xc9a06a,transparent:true,opacity:0,depthWrite:false,rotation:i*1.7}));m.visible=false;G.scene.add(m);G.props.push(m);S.push({m,t:9,d:0,v:[0,0,0]})}let no=0,k=0;
+  return(dt,xe,v)=>{no+=dt*Math.min(16,v*3.2);while(no>1){no--;const o=S[k++%N],h=xe.rotation.y,s=k%2?1:-1;o.t=0;o.d=2.4+Math.random()*1.4;o.m.visible=true;o.m.position.set(xe.position.x-Math.sin(h)*2.2+Math.cos(h)*s*.95,xe.position.y+.25,xe.position.z-Math.cos(h)*2.2-Math.sin(h)*s*.95);o.v=[(Math.random()-.5)*.9+Math.sin(h)*v*.10,.35+Math.random()*.4,(Math.random()-.5)*.9+Math.cos(h)*v*.10]}for(const o of S){if(o.t>=o.d){o.m.visible=false;continue}o.t+=dt;const q=o.t/(o.d||1);o.m.scale.setScalar(.7+q*3.4);o.m.material.opacity=.40*Math.min(1,q*6)*(1-q);o.m.position.x+=o.v[0]*dt;o.m.position.y+=o.v[1]*dt*(1-q*.6);o.m.position.z+=o.v[2]*dt}}}
 const rung=(G,x,z,n=1,vol=1)=>{for(let i=0;i<n;i++)G.snd.play('keng',{x,y:1,z,vol,delay:i*1.3,ref:7,rev:.3})};
 
 // ================= NGÀY 1 · VỀ QUÊ
 export async function ngay1(G){const{C,w,snd,ui}=G,{ti,ba,lam,ban,teo,him,suu,dan,bi,babi}=C;await snd.load('d1');voiCaLang(G);
-  scene(G,'chieu','chieu','que');const bus=G.item(L.xeKhach,235.5,251,undefined,2.95);
-  stand(G,'ba',[222,252.5],[231,256]);put(G,[231.8,256.5],[222,252.5]);
-  await G.cine(async()=>{ti.face(222,252.5);snd.play('coiXe',{x:236,y:1.5,z:251,vol:.7,delay:1.2});
-    G.shot({from:[233.4,3.6,274],to:[232,2.1,268],at:[227,3.2,247],at2:[226,1.7,253],fov:52,fov2:40,dur:12});sang(G,2.2).catch(()=>{});await G.wait(1.2);await G.say('d1_01',null,{flat:1});
-    mv(G,ba,[228.4,254.9],1.9);await G.talk([['d1_02',ba,ti],['d1_03',ti,ba],['d1_04',ba,ti]]);await G.talk([['d1_05',ti,ba],['d1_06',ba,ti],['d1_07',ti,ba],['d1_08',ba,ti]])});
-  bus.visible=true;ui.obj('Đi theo bà về nhà');ui.toast('W A S D để đi, chuột để nhìn','Giữ Shift để chạy. Phím M mở bản đồ giấy.',6);
+  scene(G,'chieu','chieu','que');const bus=G.item(L.xeKhach,233.9,250.6,undefined,2.79);
+  stand(G,'ba',[222,252.5],[230,253.6]);put(G,[230.2,253.8],[222,252.5]);
+  await G.cine(async()=>{ti.face(222,252.5);
+    // chiếc xe ca choán hết khung hình, rồi rời bánh, để lại đứa trẻ trước cổng làng
+    const may=snd.play('mayXe',{x:234,y:1,z:251,vol:1.5,ref:9,rev:.2}),bay=buiDuong(G),D=[[236,244.8],[250,208],[262,176]];snd.play('coiXe',{x:236,y:1.5,z:249,vol:.55,delay:1.9});G.shot({from:[239.4,1.42,251.6],to:[238.2,1.36,251.9],at:[229.2,1.72,251.4],fov:52,fov2:42,dur:9.5});
+    let t=0,v=0,i=0;G.onTick=dt=>{t+=dt;if(t<2.1){bus.position.y+=Math.sin(t*46)*.0009;return}v=Math.min(7.5,v+dt*(1.1+t*.16));const q=D[i];if(!q)return;const h=ang(bus.position.x,bus.position.z,...q);bus.rotation.y+=Math.atan2(Math.sin(h-bus.rotation.y),Math.cos(h-bus.rotation.y))*Math.min(1,dt*v*.16);bus.position.x+=Math.sin(bus.rotation.y)*v*dt;bus.position.z+=Math.cos(bus.rotation.y)*v*dt;bus.position.y=w.ground(bus.position.x,bus.position.z);may.move(bus.position.x,1,bus.position.z);bay(dt,bus,v);if(dist(bus.position.x,bus.position.z,...q)<3)i++};
+    sang(G,1.6).catch(()=>{});await G.wait(7.6);G.onTick=null;bus.visible=false;
+    G.shot({from:[233.4,3.6,274],to:[232,2.1,268],at:[227,3.2,247],at2:[226,1.7,253],fov:52,fov2:40,dur:12});await G.wait(.6);await G.say('d1_01',null,{flat:1});
+    mv(G,ba,[227.2,253.2],1.9);await G.talk([['d1_02',ba,ti],['d1_03',ti,ba],['d1_04',ba,ti]]);await G.talk([['d1_05',ti,ba],['d1_06',ba,ti],['d1_07',ti,ba],['d1_08',ba,ti]])});
+  ui.obj('Đi theo bà về nhà');ui.toast('W A S D để đi, chuột để nhìn','Giữ Shift để chạy. Phím M mở bản đồ giấy.',6);
   await lead(G,ba,206,254,{label:'Bà'});const g=lead(G,ba,64,158,{label:'Bà'});g.catch(()=>{});await G.until(()=>dist(ba.p.x,ba.p.z,170,238)<18||G.auto);
   await G.say('d1_09',ti,{flat:1});await G.say('d1_10',ba);await g;
   // lũ trẻ ở gốc đa
@@ -103,7 +110,7 @@ export async function ngay3(G){const{C,w,snd,ui}=G,{ti,ba,lam,him,suu,dan,bi,tru
 export async function ngay4(G){const{C,w,snd,ui}=G,{ti,ba,truong,bi,co,trau,lang,babi}=C;await Promise.all([snd.load('d4'),snd.load('d5')]);voiCaLang(G);
   scene(G,'suong','suong','huyen');const st=[-13,100];put(G,B(0,6.4),B(0,12));stand(G,truong,B(.8,10),B(0,6.4));stand(G,ba,B(-1.5,5.4),B(.8,10));stand(G,bi,B(2.2,8.6),B(0,6.4));
   await G.cine(async()=>{sang(G,1.4).catch(()=>{});await G.talk([['d4_01',truong,ba],['d4_02',bi,ti],['d4_03',ba,ti]]);await toi(G,.8)});hide(G,'truong','ba','bi');put(G,st,[-60,104]);
-  const tp=[-178,112];stand(G,trau,tp,[-190,100]);const S=[[-46,100],[-70,112],[-92,100],[-116,114],[-138,102],[-156,116]].map(([x,z])=>{const m=G.item(L.buNhin,x,z);m.x0=x;m.z0=z;m.mv=0;return m});
+  const tp=[-178,112];stand(G,trau,tp,[-190,100]);const S=[[-46,100],[-70,112],[-92,100],[-116,114],[-138,102],[-156,116]].map(([x,z],i)=>{const m=G.item(L.BU_NHIN[i%3],x,z);m.x0=x;m.z0=z;m.mv=0;return m});
   await G.fade(0,1.2);ui.obj('Tìm con trâu của đội. Nghe tiếng mõ mà đi');ui.toast('Tiếng mõ ở phía nào?','Đeo tai nghe sẽ rõ hơn.',5);G.say('d4_04',ti,{flat:1}).catch(()=>{});
   let clk=0,bell=1,said=0,mk=null,hot=true,xong=0;const p=G.p,seen=m=>{const d=dist(p.x,p.z,m.position.x,m.position.z),a=Math.abs(angLerp(0,Math.atan2(-(m.position.x-p.x),-(m.position.z-p.z))-p.yaw,1));return a<.82&&d<38};
   G.onTick=dt=>{clk+=dt;bell-=dt;if(bell<0){bell=2.1+Math.random();snd.play('mo',{x:trau.p.x,y:1,z:trau.p.z,vol:2.2,ref:16,rev:.35})}if(clk>75&&!mk&&!xong)mk=G.mark(...tp,'Tiếng mõ');if(!hot||G.mode!=='play')return;let fr=0;
@@ -111,7 +118,7 @@ export async function ngay4(G){const{C,w,snd,ui}=G,{ti,ba,truong,bi,co,trau,lang
   G.batDuoc=0;const gap=G.use(trau,'Cầm lấy dây thừng',{r:3});gap.then(()=>xong=1,()=>{});
   while(!xong){await G.until(()=>xong||G.batDuoc);if(xong)break;G.batDuoc=0;snd.play('xuoc',{vol:.4});G.mode='cine';await G.fade(1,.35,[.8,.8,.76]);await G.say('d4_12',null,{flat:1});for(const m of S){m.position.set(m.x0,w.ground(m.x0,m.z0),m.z0);m.mv=0}put(G,st,[-60,104]);G.mode='play';clk=0;await G.fade(0,1);hot=true}
   hot=false;G.fearAdd=0;mk?.off();snd.setMusic(null);
-  await G.cine(async()=>{const q=[trau.p.x+1.3,trau.p.z+1.7];ti.at(...q,ang(...q,trau.p.x,trau.p.z));G.shot({from:[-181.6,2.1,117.6],to:[-181,1.9,116.6],at:[-177.6,1.15,112.8],fov:42,dur:7});await G.say('d4_07',ti);
+  await G.cine(async()=>{trau.at(...tp,ang(...tp,-190,100));const q=[-179.6,109.9];ti.at(...q,ang(...q,-179.2,111));G.shot({from:[-184.2,1.75,110.9],to:[-183.5,1.7,110.8],at:[-178.9,1.25,110.9],fov:40,dur:7});await G.say('d4_07',ti);
     const k=ang(-178,112,-392,150);S.forEach((m,i)=>{const a=k+2.1+i*.42;m.position.set(-178+Math.sin(a)*8,0,112+Math.cos(a)*8);m.position.y=w.ground(m.position.x,m.position.z);m.rotation.y=k-Math.PI/2});snd.play('chuong',{vol:.25});G.shot({from:[-160,3.6,104],to:[-162,3,105.5],at:[-182,1.2,113],fov:50,dur:8});await G.wait(1.4);await G.say('d4_11',ti);
     G.mood.set('sang',9);const kh=khoiLo(G);G.shot({from:[-214,3.6,116],to:[-218,4.4,117],at:[-392,9,150],fov:26,fov2:19,dur:9});await G.wait(1.2);await G.say('d4_09',ti);await G.wait(.8)});
   scene(G,'sang','ngay','ru',5);G.ride=trau;trau.want=undefined;G.p.yaw=yaw(-178,112,...st);trau.yaw=ang(-178,112,...st);G.farMul=1.5;G.noMarble=false;ui.obj('Cưỡi trâu về làng');ui.toast('W để thúc trâu đi','',3);

@@ -21,7 +21,7 @@ const quen=()=>{for(const i of['#title','#days','#opt','#pause','#cal','#cred'])
 export function menu(){luot++;dang=0;G.paused=false;G.start();quen();document.exitPointerLock?.();G.noMarble=true;for(const m of G.mbs)m.removeFromParent();G.mode='menu';ui.bars(false);$('#hud').hidden=true;G.snd.resume();
   // màn chính đổi theo giờ thật ngoài đời và theo đoạn kết đã xem
   const gio=new Date().getHours(),dem=gio>=19||gio<5,cho=S.ket.B&&!xong()&&!vuaB&&!henSau,yen=xong(),nav=$('#title nav'),mat=$('#tEyes');G.farMul=1.6;hide(G,...Object.keys(G.C).filter(k=>!/^ga/.test(k)));
-  if(cho||yen){G.mood.phase=1;scene(G,'dem',{de:.18,ech:.08,gio:.08},cho?null:'ru');G.w.setWater(-.55);denNha(G);G.shot({from:BH(-7.4,2.3,19),to:BH(-6.6,2.2,18),at:BH(1.2,1.9,4),fov:42,dur:40,hand:.5})}
+  if(cho||yen){G.mood.phase=1;scene(G,'dem',{de:.18,ech:.08,gio:.08},cho?null:'ru');G.w.setWater(-.55);denNha(G);G.shot({from:BH(1.5,1.42,10.3),to:BH(1.1,1.4,9.5),at:BH(-4,2.15,0),fov:50,dur:40,hand:.5})}
   else{scene(G,dem?'dem':'hoanghon',{de:.12,gio:.14,ech:.05},'ru');const b=stand(G,'babi',[-331.4,111],[-334,150]);b.glow=1;b.nEyes=12;b.yaw=b.g.rotation.y=1.15;G.shot({from:[-313.2,2.1,101.4],to:[-314.4,2.0,102.4],at:vec(-327,4.1,115.6),fov:40,dur:40,hand:.6})}
   G.post.u.fade.value=1;G.fade(0,2).catch(()=>{});mat.className=yen?'ngu':'';mat.innerHTML='<span><i></i><i></i></span>'.repeat(cho?5:6);[...mat.children].forEach((e,i)=>e.querySelectorAll('i').forEach(x=>x.style.animationDelay=-(i*1.37%5)+'s'));
   const l=luot;if(cho){const go=()=>{if(l!==luot)return;G.snd.play('gay',{vol:.5,rev:.7});setTimeout(go,2600)};setTimeout(go,2500);nav.replaceChildren(nut('Có tiếng gậy ngoài ngõ. Ra mở cổng',giuHua),nut('Để lần sau',()=>{henSau=1;menu()}))}
