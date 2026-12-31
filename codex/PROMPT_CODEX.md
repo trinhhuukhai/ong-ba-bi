@@ -2,13 +2,11 @@
 
 ## Dành cho bạn (chủ dự án)
 
-Kho chung: https://github.com/trinhhuukhai/ong-ba-bi (nhánh chính `main`). Phần 1 Codex đã giao đủ. Gửi lần lượt từng câu, xong câu trước mới gửi câu sau:
+Kho chung: https://github.com/trinhhuukhai/ong-ba-bi (nhánh chính `main`). Phần 1 và 2A đã giao đủ. Từ giờ chỉ cần **một câu dùng mãi** cho Codex:
 
-1. `Cập nhật từ main, đọc AGENTS.md, codex/PHAN_HOI.md và codex/PROMPT_CODEX.md, rồi làm PHẦN 2A. Xong thì đẩy nhánh và mở pull request vào main.`
-2. `Cập nhật từ main, đọc codex/PHAN_HOI.md và bình luận trong pull request, sửa các file chưa đạt.` (lặp lại đến khi đạt)
-3. `Làm PHẦN 2C.` rồi `Làm PHẦN 2B.` rồi `Làm PHẦN 3.` rồi `Làm PHẦN 4.` rồi `Làm PHẦN 5.`
+`Cập nhật từ main, đọc AGENTS.md và codex/PHAN_HOI.md, làm việc tiếp theo trong hàng đợi ở đó, xong thì đẩy nhánh và mở pull request vào main.`
 
-Phần 2, 3, 4 cần Codex có công cụ tạo ảnh. Phần 5 cần máy có Blender (miễn phí, blender.org), không có thì bỏ qua.
+Cần gì thêm tôi sẽ ghi vào `PHAN_HOI.md` rồi đẩy lên. Phần 2B, 2C, 3, 4 cần Codex tạo được ảnh. Phần 5 dùng Blender trên máy bạn.
 
 ---
 
@@ -23,7 +21,7 @@ Dự án có hai AI làm chung. Claude viết game: mã, kịch bản, bản đ�
 | `PHAN_HOI.md` | Claude | Nhận xét sau khi lắp thử vào game: file nào phải sửa, sửa gì, việc tiếp theo |
 | `KIEM_TRA.md` | Công cụ kiểm tra | Tự sinh mỗi lần chạy, liệt kê file đạt và chưa đạt |
 | `ref/` | Claude | Ảnh chụp trong game để so màu và tỉ lệ |
-| `tools/nap_codex.py` | Claude | Công cụ kiểm tra. Codex chạy được, không sửa |
+| `tools/nap_codex.py`, `tools/kiem_glb.py` | Claude | Công cụ kiểm tra ảnh và mô hình. Codex chạy được, không sửa |
 
 Trước khi báo xong, Codex phải:
 
@@ -52,57 +50,6 @@ Nếu không đẩy lên GitHub được: nén `out/` và `BAO_CAO.md` lại, ch
 - Ánh sáng ĐỀU VÀ MỀM trong mọi ảnh dán lên mô hình: không nắng gắt, không bóng đổ, không sáng một bên. Game tự chiếu sáng.
 - Không chữ, không số, không logo, không chữ ký, không khung viền.
 - Tự tạo mới. Không lấy mặt người có thật, không chép phim, tranh hay game có sẵn.
-```
-
----
-
-## PHẦN 2A: Khuôn mặt, tóc, da (làm trước)
-
-```text
-Xem codex/ref/mau_mat.png và codex/ref/mau_toc.png trước khi vẽ. Theo PHONG CÁCH CHUNG ở trên.
-
-A. BẢNG DÁNG NHÂN VẬT -> out/char/<tên>.jpg, 1536x1024, JPG chất lượng 90
-Vẽ trước để thống nhất người, Claude dựa vào đây dựng khối 3D. Mỗi ảnh một người, ba góc cạnh nhau: chính diện, nghiêng 90 độ, sau lưng. Thấy trọn từ đầu tới chân, đứng thẳng, hai tay hơi dang, nền xám nhạt trơn. Tỉ lệ cơ thể thật, không đầu to.
-1.  ti: bé gái 9 tuổi ở phố về quê, tóc đen tết hai bên buộc nơ đỏ, mái thưa, sơ mi trắng cổ lá sen cộc tay, khăn quàng đỏ, quần vải xanh tím than, dép nhựa trắng
-2.  ba: bà nội ngoài 50 tuổi, cả đời làm ruộng nên già trước tuổi, gầy, tóc hoa râm vấn khăn nhung đen, áo cánh nâu, quần lụa đen, chân đất, mắt hiền mà buồn. KHÔNG vẽ thành cụ già 70 tuổi
-3.  teo: bé trai 11 tuổi, đen nhẻm, gầy nhanh, tóc húi cua lởm chởm, áo may ô cháo lòng, quần soóc xanh bạc, chân đất
-4.  him: bé gái 10 tuổi, tóc hai bím, mái rẽ giữa, áo hồng hoa nhí bạc màu, quần đen, nón lá, dép nhựa
-5.  bi: bé trai 5 tuổi, đầu cắt trọc chừa chỏm trước, áo vàng cũ rộng, quần soóc nâu, mặt lem nhọ
-6.  suu và dan (chung một ảnh, mỗi bé ba góc): anh em sinh đôi 8 tuổi, một áo xanh lá, một áo cam nâu, quần soóc xám
-7.  lam: chú bán kẹo kéo 40 tuổi, gầy, ria mép, mắt có nếp cười, mũ vải bộ đội bạc, sơ mi xanh xám cộc tay, quần xám
-8.  truong: bác trưởng xóm 50 tuổi, vuông vức, mũ cối, áo quần bộ đội cũ
-9.  lang: cụ thầy thuốc 75 tuổi, râu trắng dài, áo the đen, quần trắng, guốc mộc
-10. ban: cô bán hàng 28 tuổi, tóc dài kẹp sau gáy, áo xanh nhạt, quần đen
-11. dl: ông nông dân 45 tuổi, áo nâu; dn: bà nông dân 42 tuổi, áo cánh nâu đỏ, nón lá (chung một ảnh)
-12. co: bé trai 7 tuổi nhà rất nghèo, gầy, áo nâu rách; nhai: bé gái 8 tuổi nhà rất nghèo, tóc hai bím xơ, áo nâu vá (chung một ảnh). Không gây ghê sợ
-13. babi: Ông Ba Bị, cao lênh khênh gần hai mét, lưng còng, mặt già hốc hác, mắt buồn, râu bạc lưa thưa, nón mê rách rộng vành, áo tơi lá, quần nâu vá, chân đất, chống gậy tre, đeo BA bao cói lớn có quai (hai bên hông và sau lưng). Rợn vì lặng lẽ và khắc khổ, không máu me, không nanh vuốt, không kiểu quỷ phương Tây
-
-B. MẶT DÁN LÊN ĐẦU 3D -> out/face/<tên>_<biểu cảm>.png, 1024x1024
-Da mặt trải phẳng, phủ KÍN khung: không tóc, không tai, không cổ, không viền khuôn mặt, không nền. Nhìn thẳng, cân đối, ánh sáng đều.
-- Vị trí bắt buộc, tính từ góc trên trái (xem ref/mau_mat.png): tâm hai mắt (38%, 48%) và (62%, 48%), mỗi mắt rộng 12%; lông mày cao 38%; đầu mũi (50%, 59%); miệng (50%, 69%), rộng 16%. Từ 0 đến 30% là trán trơn, từ 80 đến 100% là cằm trơn.
-- Vùng 6% sát bốn mép chuyển êm về đúng mã màu da ghi dưới, để nối với đầu và cổ.
-- Mũi, môi, mí mắt chỉ có bóng tiếp giáp rất nhẹ. Khối nổi do mô hình 3D lo.
-- MIỆNG LUÔN KHÉP trong mọi biểu cảm, KHÔNG lộ răng. Khi nhân vật nói, mô hình 3D tự tách hai môi đúng ở khe môi, có răng và lưỡi riêng, khớp từng âm với giọng lồng tiếng. Vì vậy KHE MÔI (đường tối giữa hai môi) phải nằm ngang đúng 69%, đo ở giữa miệng, lệch không quá 2%. KHÔNG cần vẽ ảnh noi nữa.
-- Mắt mở vừa, thấy trọn mống mắt nâu đen. Vùng mí trên (cao 41 đến 45%) là da trơn: game kéo vùng da này xuống khi nhân vật chớp mắt.
-- Biểu cảm: thuong (bình thường), cuoi (cười mỉm, miệng khép), so (sợ: mày nhướng, mắt mở to, môi mím), buon (buồn). Làm ảnh thuong trước, các ảnh còn lại SỬA TỪ ẢNH ĐÓ, chỉ đổi mắt, mày, miệng, má. Lỗ chân lông, nốt ruồi, tàn nhang phải trùng chỗ.
-- Đủ bốn biểu cảm: ti #d4a070, ba #c49268, teo #b87844, him #cb925e, bi #c48a58, suu #bd8048 (dùng chung cho dan), lam #c99a70, truong #b07848, lang #c09468, babi #9a7a5c
-- Chỉ ảnh thuong: ban #cf9c70, dl #b07848, dn #c49268, co #9c7c60, nhai #b48a64
-- Râu của lang và babi, ria của lam: chỉ vẽ chân râu và ria ngắn trên da. Râu dài do mô hình lo.
-
-C. TÓC -> out/toc/
-1. den.jpg, chay.jpg, bac.jpg, 1024x1024, JPG 90: tóc nhìn sát, sợi chạy dọc từ trên xuống, kín khung, nối liền trái phải. den: đen huyền. chay: đen cháy nắng ngả nâu đỏ, khô. bac: bạc lẫn xám
-2. Mái tóc trước trán, PNG nền trong suốt, 1024x512 (xem ref/mau_toc.png): chân tóc dày kín suốt mép TRÊN, ngọn rủ xuống, dưới ngọn trong suốt, giữa trán ở 50% chiều ngang, hai đầu trái phải là tóc mai dài hơn. Tên mai_<tên>.png:
-   ti (mái ngang thưa), him (rẽ giữa), teo (ngắn lởm chởm), bi (một chỏm nhỏ giữa trán), suu (húi ngắn), lam (rẽ lệch), ban (rẽ giữa, vén sang hai bên), ba (hoa râm, chải ngược, chỉ lộ chân tóc), babi (bạc rối lưa thưa), dl (ngắn), nhai (xơ, lệch)
-3. rau_lang.png, rau_babi.png, 512x1024, nền trong suốt: chòm râu nhìn thẳng, chân râu rộng ở mép TRÊN, thon dần xuống
-
-D. DA -> out/da/tre.jpg, gia.jpg, 1024x1024, nối liền bốn mép
-Chi tiết da tay chân gần như TRẮNG (độ sáng trung bình khoảng 225 trên 255), game sẽ nhân với màu da từng người. tre: lỗ chân lông mịn, xước nhỏ, bụi. gia: nhăn, gân, đồi mồi.
-
-TỰ KIỂM TRA
-- Chạy tools/nap_codex.py như QUY TẮC PHỐI HỢP.
-- Thêm vào tools/xem_truoc.py: ghép các biểu cảm của mỗi người thành một hàng, kẻ vạch tại vị trí bắt buộc, lưu out/preview/mat_<tên>.jpg rồi MỞ XEM. Lệch quá 2% thì chỉnh lại. Ghép mai_<tên>.png lên trên ảnh thuong thành out/preview/dau_<tên>.jpg.
-- Tự hỏi: "Đây có giống ảnh chụp một người quê Bắc Bộ thật không?" Còn giống tranh hoặc hoạt hình thì làm lại.
-- Ghi BAO_CAO.md.
 ```
 
 ---
@@ -146,39 +93,37 @@ TỰ KIỂM TRA
 
 ---
 
-## PHẦN 2B: Quần áo, mũ nón, giày dép
+## PHẦN 2B (bản mới 31/12): Vải, mũ dép, sợi tóc, con ngươi
+
+Người trong game giờ dựng bằng Blender, quần áo cắt may và cho rơi bằng mô phỏng vải thật nên đã có sẵn nếp gấp. Vì vậy **bỏ hết ảnh thân áo, tay áo, ống quần của bản cũ**, chỉ cần tấm vải phẳng.
 
 ```text
-Xem codex/ref/mau_ao.png trước khi vẽ. Theo PHONG CÁCH CHUNG. Đối chiếu với out/char/ đã vẽ để quần áo khớp từng người.
+Theo PHONG CÁCH CHUNG. Nhìn các bảng dáng đã giao (out/char/ ở nhánh codex/phan-2a-mat) để vải đúng màu từng người.
 
-A. THÂN ÁO -> out/ao/<tên>_truoc.jpg và out/ao/<tên>_sau.jpg, 1024x1024, JPG 90
-Mặt vải của thân áo trải phẳng, phủ KÍN khung. KHÔNG có tay áo, không có người, không có nền, không thấy đường viền ngoài của áo.
-- Mép TRÊN là vai, mép DƯỚI là gấu áo, hai mép trái phải là đường sườn.
-- Ảnh trước: cổ áo ở giữa mép trên, rộng 30% khung, sâu không quá 12%, phần da lộ ra trong cổ tô phẳng đúng mã màu da của người đó (mã ở PHẦN 2A mục B, dan dùng của suu); hàng khuy thẳng đứng đúng giữa (50%). Ảnh sau: lưng áo trơn, có đường may cầu vai.
-- Vùng 5% sát hai mép trái phải của ảnh trước và ảnh sau phải cùng màu, cùng sớ vải để nối ở sườn.
-- Nếp nhăn mềm, nhẹ. Không có bóng đậm.
-  ti: phin trắng ngà, cổ lá sen, năm khuy nhựa
-  ba: áo cánh nâu non bạc, cổ tròn viền, năm khuy bấm, hai túi dưới, một miếng vá ở vai
-  teo: may ô dệt kim cháo lòng, cổ khoét rộng, giãn, thủng vài lỗ nhỏ
-  him: hồng bạc hoa nhí trắng, cổ sen
-  bi: vàng úa, cổ tròn, lem đất
-  suu: xanh lá bạc, cổ sơ mi, túi ngực. dan: cam nâu, cùng kiểu
-  lam: sơ mi xanh xám, túi ngực có nắp, vai bạc nắng
-  truong: kaki bộ đội xanh cỏ úa, bốn túi có nắp
-  lang: áo the đen, vạt cài khuy bên phải, hoa văn chìm rất nhẹ
-  ban: xanh nhạt, cổ hai ve nhỏ
-  dl: nâu sồng, cổ tròn, vá. dn: nâu đỏ, áo cánh
-  co và nhai: vải thô nâu, rách sờn, vá nhiều mảnh
-  babi: nâu đất, vá chằng vá đụp, chỉ khâu to, sờn bợt
+A. TẤM VẢI -> out/vai/<tên>.jpg, 1024x1024, JPG 90, nối liền BỐN mép
+Ảnh chụp thẳng từ trên xuống một mảnh vải cũ trải phẳng, khung ảnh rộng 40 cm ngoài đời. Thấy rõ sợi dệt, chỗ sợi dày sợi mỏng, xù lông, bạc màu loang rất nhẹ.
+- KHÔNG nếp nhăn, không đường may, không khuy, không túi, không bóng đổ, không vết bẩn to (lát ra sẽ lộ lặp).
+- Độ sáng đều khắp khung, bốn góc và giữa như nhau.
+  phinTrang: phin trắng ngà giặt nhiều (áo ti)
+  nauNon: vải nâu non bạc (áo ba)
+  detKim: dệt kim may ô màu cháo lòng, thấy mắt dệt dọc (áo teo)
+  hoaNhi: hồng bạc, hoa trắng nhỏ 1 đến 1,5 cm rải thưa (áo him)
+  vangUa: cotton vàng úa (áo bi)
+  xanhLa: xanh lá bạc (áo suu). camNau: cam nâu bạc (áo dan)
+  xanhXam: pô-pơ-lin xanh xám (áo lam)
+  kaki: kaki bộ đội xanh cỏ úa, vân chéo (áo quần truong)
+  theDen: the đen mỏng, hoa chìm rất nhẹ (áo lang)
+  xanhNhat: xanh da trời nhạt (áo ban)
+  nauSong: nâu sồng sẫm (áo dl). nauDo: nâu đỏ (áo dn)
+  thoNau: vải thô nâu dệt tay, sợi to, xơ (co, nhai)
+  tuiRach: vải nâu đất mục, sờn thưa, xơ sợi (áo quần babi)
+  luaDen: lụa đen hơi bóng (quần ba, him, ban)
+  xanhThan: vải xanh tím than (quần ti)
+  xam: vải xám sợi chéo (quần lam, suu)
+  xanhBac: vải xanh công nhân bạc phếch (soóc teo)
+  trangNga: vải trắng ngà sợi thô (quần lang)
 
-B. TAY ÁO -> out/ao/<tên>_tay.jpg, 1024x1024
-Vải quấn quanh cánh tay, phủ kín khung: mép TRÊN là vai, mép DƯỚI là gấu tay, nối liền trái phải, cùng vải với thân áo. Tất cả các tên ở mục A, trừ teo.
-
-C. ỐNG QUẦN -> out/quan/<tên>.jpg, 1024x1024
-Một ống quần quấn quanh chân, phủ kín khung: mép TRÊN là đùi, mép DƯỚI là gấu, nối liền trái phải, nếp chạy dọc.
-  ti (xanh tím than), ba (lụa đen hơi bóng), teo (soóc xanh bạc), him (đen), bi (soóc nâu), suu (soóc xám, dùng chung cho dan), lam (xám), truong (kaki xanh), lang (trắng ngà), ban (đen), dl (nâu đen, xắn gấu), dn (đen, lấm bùn ở gấu), co (nâu rách, dùng chung cho nhai), babi (nâu vá, gấu tơi)
-
-D. MŨ, NÓN, KHĂN, DÉP -> out/do/
+B. MŨ, NÓN, KHĂN, DÉP -> out/do/
 1. nonLa.png, 1024x1024, nền trong suốt: nón lá nhìn THẲNG TỪ TRÊN XUỐNG, tròn, chóp đúng tâm, vành chạm bốn mép, lá xếp toả từ chóp
 2. nonLa_trong.png: như trên, nhìn từ dưới lên vào lòng nón, thấy khung nan
 3. nonMe.png: nón mê của babi nhìn từ trên xuống, xám đen, mốc, thủng, vành tơi
@@ -188,10 +133,22 @@ D. MŨ, NÓN, KHĂN, DÉP -> out/do/
 7. khanNhung.jpg: nhung đen vấn tóc, kín khung, nối liền bốn mép
 8. depNhua.png, 1024x1024, nền trong suốt: MỘT chiếc dép nhựa trắng ngà quai ngang có lỗ, chân phải, nhìn từ trên xuống, mũi hướng LÊN, đúng tâm
 9. guoc.png: một chiếc guốc mộc quai da, cùng cách vẽ
+10. depLop.png: một chiếc dép lốp đen quai cao su bắt chéo, cùng cách vẽ
+
+C. SỢI TÓC -> out/toc/
+1. the_den.png, 1024x1024, nền trong suốt: TÁM lọn tóc đen thẳng đặt cạnh nhau, mỗi lọn đúng một phần tám chiều ngang, không chạm lọn bên cạnh. Gốc ở mép TRÊN, đầy và kín; ngọn ở mép DƯỚI, thưa dần, sợi lơ thơ. Từ trái sang phải: hai lọn dày, ba lọn vừa, ba lọn chỉ vài chục sợi
+2. the_bac.png: như trên, tóc bạc trắng xen sợi xám. 3. the_chay.png: như trên, tóc nâu đen cháy nắng
+4. dinh_den.jpg, 1024x1024, nối liền bốn mép: da đầu cắt cua nhìn thẳng góc, tóc đen ngắn 4 mm mọc xuôi XUỐNG dưới, thấp thoáng da đầu. Khung ảnh rộng 8 cm ngoài đời
+5. dinh_bac.jpg: như trên, tóc bạc
+
+D. CON NGƯƠI -> out/da/
+1. mongmat_tre.jpg, 1024x1024, kín khung: mặt trước một con mắt KHÔNG có mí, nhìn thẳng. Đồng tử đen đúng tâm, đường kính 16% khung; mống mắt nâu sẫm gần đen, đường kính 44% khung, viền ngoài mờ; phần còn lại là lòng trắng hơi ngà, mạch máu rất nhạt. KHÔNG có đốm sáng phản chiếu (game tự làm)
+2. mongmat_gia.jpg: như trên, mắt người già: mống nâu nhạt hơn, có vòng xám mờ quanh mống, lòng trắng ngả vàng
 
 TỰ KIỂM TRA
 - Chạy tools/nap_codex.py.
-- Thêm vào tools/xem_truoc.py: đặt ảnh trước và ảnh sau cạnh nhau (sườn chạm sườn) thành out/preview/ao_<tên>.jpg; lát ngang 3 lần tay áo và ống quần. MỞ XEM, còn thấy đường nối thì sửa.
+- Lát 3x3 mỗi tấm vải thành out/preview/vai_<tên>.jpg. MỞ XEM: thấy ô lặp hoặc vệt sáng tối thì làm lại.
+- Đặt tóc và mũ dép lên nền xanh nhạt thành out/preview/toc_do_2B.jpg, MỞ XEM viền có bị ám trắng không.
 - Ghi BAO_CAO.md.
 ```
 
@@ -243,39 +200,37 @@ TỰ KIỂM TRA: chạy tools/nap_codex.py, MỞ XEM, ghi BAO_CAO.md.
 
 ---
 
-## PHẦN 5: Mô hình 3D (chỉ khi máy có Blender)
+## PHẦN 5 (bản mới 31/12): Con vật, cây và đồ đạc 3D
+
+Người do Claude dựng, Codex **không làm người** nữa. Máy của chủ dự án có Blender.
 
 ```text
-Tiếp tục dự án trên. Viết script Python cho Blender, chạy blender --background để dựng mô hình và xuất GLB vào out/model/. Dùng bảng nhân vật trong out/char/, mặt trong out/face/, quần áo trong out/ao/ và out/quan/, chất liệu trong out/tex/. Chạy blender --version trước, không có thì dừng và báo tôi.
+Viết script Python cho Blender, chạy blender --background để dựng mô hình và xuất GLB vào out/model/<tên>.glb. Chất liệu lấy từ out/tex/, thiếu thì vẽ thêm. Chạy blender --version trước (Windows: thường ở C:\Program Files\Blender Foundation\), không có thì dừng và báo tôi.
 
-LÀM THEO THỨ TỰ: 1) đồ vật và cây, 2) trâu và gà, 3) MỘT nhân vật ti làm mẫu rồi dừng, mở pull request chờ Claude lắp thử, đạt mới làm người khác.
+MỤC TIÊU: nhìn gần vẫn như thật. Cạnh gỗ vát nhẹ, tròn thì phải tròn, đồ cũ thì méo và mòn, vỏ cây sần, lá cong. Không kiểu đồ chơi ít mặt.
 
 QUY CÁCH CHUNG
-- Đơn vị mét. Trong file GLB: trục Y hướng lên, mặt trước nhìn về +Z, gốc toạ độ ở giữa hai bàn chân, sát đất.
+- Đơn vị mét, đúng cỡ thật. Trong GLB: trục Y hướng lên, mặt trước nhìn về +Z, gốc toạ độ ở giữa đáy, sát đất.
 - Áp dụng hết transform: mọi node có rotation bằng 0 và scale bằng 1.
-- Vật liệu Principled đơn giản, ảnh nhúng tối đa 1024x1024, không nén Draco. Mỗi file dưới 4 MB.
+- Vật liệu Principled: một ảnh màu, thêm ảnh normal nếu cần, tối đa 1024x1024, nhúng trong file. Không Draco, không meshopt. Mỗi file dưới 4 MB. Bake bóng khe kẽ (AO) nhân vào ảnh màu.
+- Lá cây là tấm cắt nền: alpha kiểu MASK, ngưỡng 0.4, hai mặt.
 
-NHÂN VẬT: ti, ba, teo, him, bi, suu, dan, lam, truong, lang, babi
-KHÔNG dùng xương, KHÔNG skin. Làm kiểu con rối: mỗi bộ phận là một mesh riêng, gốc của node đặt ĐÚNG KHỚP, tư thế đứng thẳng, tay buông xuôi. Cây node bắt buộc, đúng tên:
-  root > hip > tor > head
-  tor > aL > eL     (vai trái > khuỷu tay trái, gồm cả bàn tay)
-  tor > aR > eR
-  hip > lL > kL     (háng trái > đầu gối trái, gồm cả bàn chân)
-  hip > lR > kR
-"L" là phía -X, "R" là phía +X. Hai đầu mỗi khúc phải bo tròn và lồng vào nhau để khi gập không hở.
-Mặt trước của đầu là vật liệu riêng tên "mat_mat", UV trải vừa khít ảnh vuông trong out/face/.
-Chiều cao: ti 1.16, ba 1.50, teo 1.24, him 1.18, bi 0.98, suu 1.12, dan 1.10, lam 1.68, truong 1.66, lang 1.58, babi 1.98. Mỗi người 6.000 đến 12.000 tam giác.
-Riêng babi: thêm ba node con của tor tên bi_1, bi_2, bi_3 (ba bao cói) và node gay (gậy) là con của eR.
+LÀM THEO THỨ TỰ, mỗi đợt một pull request:
+Đợt 1, con vật
+- trau: trâu đen trưởng thành, cao vai 1.45, sừng cong ra sau, da nhăn, dính bùn. Node: than, dau, chan_1 đến chan_4 (trước trái, trước phải, sau trái, sau phải), duoi. Gốc mỗi node ở đúng khớp, đầu khúc lồng vào nhau để khi xoay không hở. Tối đa 16.000 tam giác
+- ga: gà ri mái, cao 0.42. Node: than, dau. Tối đa 3.000. ga_trong: gà trống, cao 0.55, cùng node
+- cho: chó ta vàng, cao vai 0.45. Node: than, dau, chan_1 đến chan_4, duoi. Tối đa 6.000
+Đợt 2, cây. Mỗi cây hai file: <tên>.glb và bản nhìn xa <tên>_xa.glb (tối đa 300 tam giác, cùng dáng, cùng màu)
+- cay_da: đa cổ thụ, thân nhiều múi, rễ phụ buông, cao 10, tán rộng 14. Tối đa 24.000
+- cay_nhan cao 5, cay_xoan cao 6.6, cay_cau cao 6.6 (thân có vòng, tàu lá cong rủ, buồng quả), bui_chuoi cao 3.4 (lá rách, có lá khô rủ), bui_tre cao 7 (thân nghiêng ra ngoài, ngọn rủ): tối đa 4.000 mỗi cây
+- khom_lua: một khóm lúa trổ bông cao 0.85, rộng 0.3, lá mảnh dựng, bông trĩu đầu. Tối đa 160 tam giác, không cần bản xa
+Đợt 3, đồ đạc, tối đa 5.000 mỗi thứ
+- xe_dap: xe đạp thồ cũ có thùng kẹo kéo phía sau và chuông nhỏ, cao 1.05. Node: xe, banh_truoc, banh_sau. Tối đa 14.000
+- den_dau (đèn Hoa Kỳ cao 0.28, thông phong là node thuy_tinh riêng), den_pin, phich, am_tich, coi_da (cối đá giã gạo), quang_ganh (đôi quang gánh và đòn), dieu_cay, giuong (giường gỗ bốn cọc màn, 1.9 x 1.4), tu_tho (tủ thờ 1.6 x 0.55, cao 1.15, có bát hương, hai lọ, chân nến), cho_ban_nuoc (chõng tre bán nước), chum (chum sành cao 0.8), gieng (thành giếng đất gạch cao 0.75, có gàu)
 
-VẬT VÀ CẢNH (mỗi thứ một file)
-- trau: trâu đen, cao vai 1.45, node: than, dau, chan_1 đến chan_4, duoi, gốc node ở khớp. Tối đa 8.000 tam giác
-- ga: gà ri, cao 0.42, node: than, dau. Tối đa 1.500
-- cay_da: đa cổ thụ, thân nhiều múi, rễ phụ buông, cao 10, tán rộng 14. Tối đa 15.000, lá dùng laTan.png
-- cay_nhan cao 5, cay_xoan cao 6.6, cay_cau cao 6.6, bui_chuoi cao 3.4, bui_tre cao 6: mỗi cây tối đa 1.500, lá dùng ảnh cắt nền
-- xe_dap: xe đạp thồ có thùng kẹo kéo phía sau và chuông nhỏ. Tối đa 6.000
-- den_dau, den_pin, dep, phich, am_tich, coi_da (cối đá giã gạo), quang_ganh (đôi quang gánh và đòn), dieu_cay, giuong (giường gỗ có cọc màn), tu_tho: mỗi thứ tối đa 1.500, đúng cỡ thật
-
-TỰ KIỂM TRA: script thứ hai mở lại từng GLB, in tên node, số tam giác, chiều cao, hướng mặt, dung lượng; render ba góc của mỗi mô hình và một ảnh babi đang bước (xoay lL, lR, kL, kR, aL, aR 30 độ) để xem khớp có hở không, lưu vào out/preview/. MỞ XEM ảnh, sửa chỗ hở, rồi ghi BAO_CAO.md.
+TỰ KIỂM TRA
+- Chạy python tools/kiem_glb.py out (Claude viết sẵn, không cần cài gì): báo tên node, số tam giác, kích thước, dung lượng, chỗ sai.
+- Render ba góc mỗi mô hình bằng Cycles vào out/preview/model_<tên>.jpg. Con vật thêm một ảnh đang bước (xoay chân 25 độ) để xem khớp có hở không. MỞ XEM, sửa, rồi ghi BAO_CAO.md.
 ```
 
 ---
@@ -333,6 +288,60 @@ TỰ KIỂM TRA (bắt buộc)
 - Viết tools/xem_truoc.py (Python + Pillow): lát 3x3 mỗi ảnh nhóm A thành out/preview/<tên>_3x3.jpg; ghép mỗi ảnh nhóm B lên nền xanh nhạt thành out/preview/<tên>_bg.jpg.
 - Ảnh tạo ra thường KHÔNG tự nối mép. Hãy xử lý (dịch nửa ảnh rồi vẽ lại hoặc trộn vùng nối), sau đó MỞ XEM từng ảnh 3x3. Còn thấy đường nối, vệt tối hay số hàng sai thì làm lại.
 - Gộp tất cả vào out/preview/tong_hop_1.jpg.
+- Ghi BAO_CAO.md.
+```
+
+</details>
+
+<details>
+<summary>PHẦN 2A (đã giao đủ 76 ảnh, giữ lại để tra cứu)</summary>
+
+## PHẦN 2A: Khuôn mặt, tóc, da (làm trước)
+
+```text
+Xem codex/ref/mau_mat.png và codex/ref/mau_toc.png trước khi vẽ. Theo PHONG CÁCH CHUNG ở trên.
+
+A. BẢNG DÁNG NHÂN VẬT -> out/char/<tên>.jpg, 1536x1024, JPG chất lượng 90
+Vẽ trước để thống nhất người, Claude dựa vào đây dựng khối 3D. Mỗi ảnh một người, ba góc cạnh nhau: chính diện, nghiêng 90 độ, sau lưng. Thấy trọn từ đầu tới chân, đứng thẳng, hai tay hơi dang, nền xám nhạt trơn. Tỉ lệ cơ thể thật, không đầu to.
+1.  ti: bé gái 9 tuổi ở phố về quê, tóc đen tết hai bên buộc nơ đỏ, mái thưa, sơ mi trắng cổ lá sen cộc tay, khăn quàng đỏ, quần vải xanh tím than, dép nhựa trắng
+2.  ba: bà nội ngoài 50 tuổi, cả đời làm ruộng nên già trước tuổi, gầy, tóc hoa râm vấn khăn nhung đen, áo cánh nâu, quần lụa đen, chân đất, mắt hiền mà buồn. KHÔNG vẽ thành cụ già 70 tuổi
+3.  teo: bé trai 11 tuổi, đen nhẻm, gầy nhanh, tóc húi cua lởm chởm, áo may ô cháo lòng, quần soóc xanh bạc, chân đất
+4.  him: bé gái 10 tuổi, tóc hai bím, mái rẽ giữa, áo hồng hoa nhí bạc màu, quần đen, nón lá, dép nhựa
+5.  bi: bé trai 5 tuổi, đầu cắt trọc chừa chỏm trước, áo vàng cũ rộng, quần soóc nâu, mặt lem nhọ
+6.  suu và dan (chung một ảnh, mỗi bé ba góc): anh em sinh đôi 8 tuổi, một áo xanh lá, một áo cam nâu, quần soóc xám
+7.  lam: chú bán kẹo kéo 40 tuổi, gầy, ria mép, mắt có nếp cười, mũ vải bộ đội bạc, sơ mi xanh xám cộc tay, quần xám
+8.  truong: bác trưởng xóm 50 tuổi, vuông vức, mũ cối, áo quần bộ đội cũ
+9.  lang: cụ thầy thuốc 75 tuổi, râu trắng dài, áo the đen, quần trắng, guốc mộc
+10. ban: cô bán hàng 28 tuổi, tóc dài kẹp sau gáy, áo xanh nhạt, quần đen
+11. dl: ông nông dân 45 tuổi, áo nâu; dn: bà nông dân 42 tuổi, áo cánh nâu đỏ, nón lá (chung một ảnh)
+12. co: bé trai 7 tuổi nhà rất nghèo, gầy, áo nâu rách; nhai: bé gái 8 tuổi nhà rất nghèo, tóc hai bím xơ, áo nâu vá (chung một ảnh). Không gây ghê sợ
+13. babi: Ông Ba Bị, cao lênh khênh gần hai mét, lưng còng, mặt già hốc hác, mắt buồn, râu bạc lưa thưa, nón mê rách rộng vành, áo tơi lá, quần nâu vá, chân đất, chống gậy tre, đeo BA bao cói lớn có quai (hai bên hông và sau lưng). Rợn vì lặng lẽ và khắc khổ, không máu me, không nanh vuốt, không kiểu quỷ phương Tây
+
+B. MẶT DÁN LÊN ĐẦU 3D -> out/face/<tên>_<biểu cảm>.png, 1024x1024
+Da mặt trải phẳng, phủ KÍN khung: không tóc, không tai, không cổ, không viền khuôn mặt, không nền. Nhìn thẳng, cân đối, ánh sáng đều.
+- Vị trí bắt buộc, tính từ góc trên trái (xem ref/mau_mat.png): tâm hai mắt (38%, 48%) và (62%, 48%), mỗi mắt rộng 12%; lông mày cao 38%; đầu mũi (50%, 59%); miệng (50%, 69%), rộng 16%. Từ 0 đến 30% là trán trơn, từ 80 đến 100% là cằm trơn.
+- Vùng 6% sát bốn mép chuyển êm về đúng mã màu da ghi dưới, để nối với đầu và cổ.
+- Mũi, môi, mí mắt chỉ có bóng tiếp giáp rất nhẹ. Khối nổi do mô hình 3D lo.
+- MIỆNG LUÔN KHÉP trong mọi biểu cảm, KHÔNG lộ răng. Khi nhân vật nói, mô hình 3D tự tách hai môi đúng ở khe môi, có răng và lưỡi riêng, khớp từng âm với giọng lồng tiếng. Vì vậy KHE MÔI (đường tối giữa hai môi) phải nằm ngang đúng 69%, đo ở giữa miệng, lệch không quá 2%. KHÔNG cần vẽ ảnh noi nữa.
+- Mắt mở vừa, thấy trọn mống mắt nâu đen. Vùng mí trên (cao 41 đến 45%) là da trơn: game kéo vùng da này xuống khi nhân vật chớp mắt.
+- Biểu cảm: thuong (bình thường), cuoi (cười mỉm, miệng khép), so (sợ: mày nhướng, mắt mở to, môi mím), buon (buồn). Làm ảnh thuong trước, các ảnh còn lại SỬA TỪ ẢNH ĐÓ, chỉ đổi mắt, mày, miệng, má. Lỗ chân lông, nốt ruồi, tàn nhang phải trùng chỗ.
+- Đủ bốn biểu cảm: ti #d4a070, ba #c49268, teo #b87844, him #cb925e, bi #c48a58, suu #bd8048 (dùng chung cho dan), lam #c99a70, truong #b07848, lang #c09468, babi #9a7a5c
+- Chỉ ảnh thuong: ban #cf9c70, dl #b07848, dn #c49268, co #9c7c60, nhai #b48a64
+- Râu của lang và babi, ria của lam: chỉ vẽ chân râu và ria ngắn trên da. Râu dài do mô hình lo.
+
+C. TÓC -> out/toc/
+1. den.jpg, chay.jpg, bac.jpg, 1024x1024, JPG 90: tóc nhìn sát, sợi chạy dọc từ trên xuống, kín khung, nối liền trái phải. den: đen huyền. chay: đen cháy nắng ngả nâu đỏ, khô. bac: bạc lẫn xám
+2. Mái tóc trước trán, PNG nền trong suốt, 1024x512 (xem ref/mau_toc.png): chân tóc dày kín suốt mép TRÊN, ngọn rủ xuống, dưới ngọn trong suốt, giữa trán ở 50% chiều ngang, hai đầu trái phải là tóc mai dài hơn. Tên mai_<tên>.png:
+   ti (mái ngang thưa), him (rẽ giữa), teo (ngắn lởm chởm), bi (một chỏm nhỏ giữa trán), suu (húi ngắn), lam (rẽ lệch), ban (rẽ giữa, vén sang hai bên), ba (hoa râm, chải ngược, chỉ lộ chân tóc), babi (bạc rối lưa thưa), dl (ngắn), nhai (xơ, lệch)
+3. rau_lang.png, rau_babi.png, 512x1024, nền trong suốt: chòm râu nhìn thẳng, chân râu rộng ở mép TRÊN, thon dần xuống
+
+D. DA -> out/da/tre.jpg, gia.jpg, 1024x1024, nối liền bốn mép
+Chi tiết da tay chân gần như TRẮNG (độ sáng trung bình khoảng 225 trên 255), game sẽ nhân với màu da từng người. tre: lỗ chân lông mịn, xước nhỏ, bụi. gia: nhăn, gân, đồi mồi.
+
+TỰ KIỂM TRA
+- Chạy tools/nap_codex.py như QUY TẮC PHỐI HỢP.
+- Thêm vào tools/xem_truoc.py: ghép các biểu cảm của mỗi người thành một hàng, kẻ vạch tại vị trí bắt buộc, lưu out/preview/mat_<tên>.jpg rồi MỞ XEM. Lệch quá 2% thì chỉnh lại. Ghép mai_<tên>.png lên trên ảnh thuong thành out/preview/dau_<tên>.jpg.
+- Tự hỏi: "Đây có giống ảnh chụp một người quê Bắc Bộ thật không?" Còn giống tranh hoặc hoạt hình thì làm lại.
 - Ghi BAO_CAO.md.
 ```
 

@@ -9,7 +9,7 @@ LAP=G('ngoi gach daong san voiVang voiTrang voiXanh xm rom phen coi go vo cau co
 LA=G('laTan laTre laCau laChuoi bui co luaXanh luaChin toi')
 MAT=[f'{n}_{e}' for n in G('ti ba teo him bi suu lam truong lang babi') for e in G('thuong cuoi so buon')]+[f'{n}_thuong' for n in G('ban dl dn co nhai')]
 TROI=G('sang trua chieu hoanghon xamtoi dem suong giong bao binhminh')
-AO=G('ti ba teo him bi suu dan lam truong lang ban dl dn co nhai babi')
+VAI=G('phinTrang nauNon detKim hoaNhi vangUa xanhLa camNau xanhXam kaki theDen xanhNhat nauSong nauDo thoNau tuiRach luaDen xanhThan xam xanhBac trangNga')
 # phần, thư mục, tên, loại, cỡ (None = vuông). Loại: lap nối 4 mép, ngang nối trái phải, phu kín khung, la cắt nền, mat, tranh
 KE=[('1','tex',n,'lap',None) for n in LAP]+[('1','tex',n,'la',None) for n in LA]\
  +[('2A','char',n,'tranh',(1536,1024)) for n in G('ti ba teo him bi suu lam truong lang ban dl co babi')]\
@@ -17,9 +17,9 @@ KE=[('1','tex',n,'lap',None) for n in LAP]+[('1','tex',n,'la',None) for n in LA]
  +[('2A','toc','mai_'+n,'la',(1024,512)) for n in G('ti him teo bi suu lam ban ba babi dl nhai')]+[('2A','toc','rau_'+n,'la',(512,1024)) for n in G('lang babi')]\
  +[('2A','da',n,'lap',None) for n in G('tre gia')]\
  +[('2C','troi',n,'troi',(2048,1024)) for n in TROI]+[('2C','anhsang',n,'tranh',(1536,864)) for n in G('sang trua chieu hoanghon dem binhminh trongnha matnguoi')]\
- +[('2B','ao',f'{n}_{m}','phu',None) for n in AO for m in G('truoc sau')]+[('2B','ao',n+'_tay','ngang',None) for n in AO if n!='teo']\
- +[('2B','quan',n,'ngang',None) for n in G('ti ba teo him bi suu lam truong lang ban dl dn co babi')]\
- +[('2B','do',n,'la',None) for n in G('nonLa nonLa_trong nonMe depNhua guoc')]+[('2B','do',n,'lap',None) for n in G('muCoi muVai khanDo khanNhung')]\
+ +[('2B','vai',n,'lap',None) for n in VAI]\
+ +[('2B','do',n,'la',None) for n in G('nonLa nonLa_trong nonMe depNhua guoc depLop')]+[('2B','do',n,'lap',None) for n in G('muCoi muVai khanDo khanNhung')]\
+ +[('2B','toc',n,'la',None) for n in G('the_den the_bac the_chay')]+[('2B','toc',n,'lap',None) for n in G('dinh_den dinh_bac')]+[('2B','da',n,'phu',None) for n in G('mongmat_tre mongmat_gia')]\
  +[('3','do',n,'phu',c) for n,c in dict(tuTho=(1536,1024),tuAo=None,cuaBan=None,cuaSo=None,chieuHoa=(1024,1536),chanCong=None,dai=(1024,512),thungKeo=None,lich=(512,768),tranhGa=None).items()]+[('3','do','manTuyn','lap',None)]\
  +[('3','do',n,'ngang',None) for n in G('phich chumSanh voDat xoNhom amTich dongTre baoThoc')]+[('3','do',n,'la',None) for n in G('mamNhom nia quatNan giayKeo bienXe longBan')]\
  +[('3','canh',n,'la',None) for n in G('giayKeo depDut biVe chiaKhoa denDau denPin quaiBi voChai longVit keoKeo dayThung thuoc')]\
@@ -44,7 +44,9 @@ def khuon_mat(im):  # đo khe môi và hai con ngươi: chỗ tối nhất trong
     return mieng,mat
 def tb(im,hop): return Image.Image.resize(im.convert('RGB').crop(hop),(1,1),Image.BOX).getpixel((0,0))
 def main(out,game):
-    out,game=Path(out),Path(game);A=game/'assets';man={};rp=[]
+    out,game=Path(out),Path(game);A=game/'assets';mf=A/'manifest.json';rp=[]
+    cu=json.loads(mf.read_text(encoding='utf-8')) if mf.exists() else {}  # giữ ảnh đã nhận từ các nhánh trước
+    man={k:(v if k=='mieng' else [f for f in v if (A/k/f).exists()]) for k,v in cu.items()}
     for phan,d,n,loai,co in KE:
         p=tim(out/d,n);ten=f'{d}/{n}'
         def ghi(kq,vi=''): rp.append((phan,ten,kq,vi))
@@ -74,18 +76,15 @@ def main(out,game):
         if loai=='lap':
             g=toi_goc(im)
             if not .82<g<1.18: loi.append(f'góc sáng tối không đều ({g:.2f})')
-        if d=='ao' and n.endswith('_sau') and (q:=tim(out/d,n[:-4]+'_truoc')):
-            t=Image.open(q);W,H=t.size;v=max(lech(tb(t,(0,H//4,W//20,H)),tb(im,(w-w//20,h//4,w,h))),lech(tb(t,(W-W//20,H//4,W,H)),tb(im,(0,h//4,w//20,h))))
-            if v>16: loi.append(f'màu ở sườn lệch với ảnh trước ({v:.0f}, cần dưới 16)')
         if loi: ghi('chưa đạt','; '.join(loi));continue
         if (w,h)!=(tw,th): im=im.resize((tw,th),Image.LANCZOS)
         if d not in('char','anhsang'):
             (A/d).mkdir(parents=True,exist_ok=True);f=n+('.webp' if loai=='la' else '.jpg')
             if loai=='la': im.save(A/d/f,quality=86,method=4)
             else: im.convert('RGB').save(A/d/f,quality=86)
-            man.setdefault(d,[]).append(f)
+            L=man.setdefault(d,[]);L.append(f) if f not in L else None
         ghi('đạt')
-    A.mkdir(parents=True,exist_ok=True);(A/'manifest.json').write_text(json.dumps(man),encoding='utf-8')
+    A.mkdir(parents=True,exist_ok=True);mf.write_text(json.dumps(man),encoding='utf-8')
     t=['# Kết quả nhận hàng','','| Phần | Đạt | Chưa đạt | Còn thiếu |','|---|---|---|---|']
     for ph in dict.fromkeys(r[0] for r in rp):
         L=[r[2] for r in rp if r[0]==ph];t.append(f"| {ph} | {L.count('đạt')}/{len(L)} | {L.count('chưa đạt')+L.count('lỗi')} | {L.count('thiếu')} |")

@@ -1,37 +1,50 @@
 # Phản hồi của Claude
 
-## Việc tiếp theo
+## Hàng đợi cho Codex (cập nhật 31/12/2026)
 
-**Đang làm: PHẦN 2A** (khuôn mặt, tóc, da). **Tiếp theo: PHẦN 2C** (bầu trời, ảnh mẫu ánh sáng, chỉ 18 file), rồi 2B, 3, 4, 5. Chủ dự án giao mọi phần hình ảnh cho Codex.
+Làm từ trên xuống. **Không cần chờ Claude duyệt giữa các phần**: xong phần nào đẩy nhánh, mở pull request phần đó rồi làm tiếp phần sau. Hết lượt thì dừng ở đâu ghi vào `BAO_CAO.md` ở đó.
 
-### Thay đổi trong PHẦN 2A, đọc trước khi vẽ tiếp
+| Thứ tự | Việc | Số lượng | Nhánh |
+|---|---|---|---|
+| 1 | PHẦN 2B bản mới: vải, mũ dép, lọn tóc, con ngươi | 37 ảnh | `codex/phan-2b-vai` |
+| 2 | PHẦN 2C: bầu trời và ảnh mẫu ánh sáng | 18 ảnh | `codex/phan-2c-troi` |
+| 3 | PHẦN 5 đợt 1 và 2: con vật, cây (Blender) | 17 mô hình | `codex/phan-5-con-vat`, `codex/phan-5-cay` |
+| 4 | PHẦN 3: vật dụng | 36 ảnh | `codex/phan-3-vat-dung` |
+| 5 | PHẦN 5 đợt 3: đồ đạc (Blender) | 13 mô hình | `codex/phan-5-do-dac` |
+| 6 | PHẦN 4: tranh bìa | 4 ảnh | `codex/phan-4-tranh` |
 
-Nhân vật trong game đã có hàm, môi, răng, lưỡi, mí mắt cử động, khớp từng âm với giọng nói. Vì vậy:
+Hai phần đã đổi so với bản trước, đọc lại trong `PROMPT_CODEX.md`:
 
-1. **Bỏ hết ảnh `_noi`** (bớt 15 ảnh). Lỡ vẽ rồi thì để đó, không cần sửa.
-2. **Miệng luôn khép, không lộ răng**, kể cả ảnh `cuoi` và `so`.
-3. **Khe môi đúng 69%** từ trên xuống, con ngươi đúng (38%, 48%) và (62%, 48%). Mô hình tách môi ngay tại khe này. `tools/nap_codex.py` giờ tự đo và báo lệch.
-4. Da mí trên (cao 41 đến 45%) để trơn, game dùng vùng đó để chớp mắt.
+- **PHẦN 2B**: bỏ ảnh thân áo, tay áo, ống quần. Claude đang dựng người bằng Blender, quần áo cắt may và cho rơi bằng mô phỏng vải nên đã có nếp gấp thật. Giờ chỉ cần tấm vải phẳng, nối liền bốn mép.
+- **PHẦN 5**: Codex không làm người. Làm trâu, gà, chó, cây, đồ đạc. Có công cụ kiểm tra mới `tools/kiem_glb.py`.
 
-Thứ tự nếu không làm hết một lượt:
+Ảnh mẫu ánh sáng cho PHẦN 2C đã có đủ 8 tấm trong `ref/anhsang/`.
 
-1. `out/char/`: ti, ba, teo, babi, lam
-2. `out/face/`: bốn biểu cảm của ti, ba, teo, babi, lam
-3. `out/toc/` và `out/da/`
-4. Các nhân vật còn lại
+## Nhận xét PHẦN 2A (pull request #2)
 
-## Nhận xét Phần 1
+**Nhận đủ 76/76, không phải vẽ lại file nào.** Mặt đúng là người thật, đúng tuổi, đúng người đồng bằng Bắc Bộ. Mười ba bảng dáng rất tốt: Claude dùng làm mẫu để cắt may quần áo trong Blender. Tất cả ảnh mặt, tóc, da đã nằm trong game trên `main`.
 
-Nhận đủ 26/26. Ảnh đẹp, đúng Bắc Bộ. Không phải vẽ lại file nào. Đá ong đã dịch viên khi lặp, lúa đã nối vào ruộng.
+Trả lời ba câu hỏi trong `BAO_CAO.md`, đã thử trong game:
+
+| Câu hỏi | Kết quả |
+|---|---|
+| Mí của `bi_so`, `babi_so` có khép kín không | Kín. Trên đầu cũ còn viền tròn quanh mắt `bi_so`, do cách làm mí của Claude. Đầu mới có nhãn cầu và mí thật nên sẽ hết. Không cần vẽ lại |
+| Khe môi `lam_cuoi` lúc nói | Tách đúng khe, ria không bị kéo |
+| Chỗ `rau_lang`, `rau_babi` giáp cằm | Râu trên mô hình cũ còn cứng như tấm bìa. Lỗi ở mô hình, ảnh dùng được. Đầu mới sẽ gắn râu theo từng lọn |
+
+## Nhận xét PHẦN 1 (pull request #1)
+
+Nhận đủ 26/26, đã dùng trong game. Không phải vẽ lại file nào.
 
 ## Đã nối vào game tới đâu
 
 | Nhóm | Thư mục | Game nhận được chưa |
 |---|---|---|
 | Chất liệu, lá | `tex/` | Rồi, đủ 26 ảnh |
-| Khuôn mặt, tóc, da | `face/`, `toc/`, `da/` | Rồi, có ảnh là hiện lên người |
-| Quần áo, mũ, khăn | `ao/`, `quan/`, `do/` | Rồi (dép, guốc chưa) |
-| Bầu trời | `troi/` | Rồi |
+| Khuôn mặt, tóc, da | `face/`, `toc/`, `da/` | Rồi, đủ 63 ảnh |
+| Mũ, nón, khăn | `do/` | Rồi, có ảnh là hiện |
+| Vải | `vai/` | Đang nối cùng người dựng bằng Blender |
+| Bầu trời | `troi/` | Rồi, có ảnh là hiện |
 | Ảnh mẫu ánh sáng | `anhsang/` | Không vào game, Claude dùng để đo màu |
 | Vật dụng, cận cảnh, tranh | `do/`, `canh/`, `art/` | Công cụ kiểm tra đã nhận, Claude đang nối |
-| Mô hình 3D | `model/` | Chưa, sẽ nối khi có file đầu tiên |
+| Mô hình 3D | `model/` | Công cụ kiểm tra đã có, Claude nối khi có file đầu tiên |

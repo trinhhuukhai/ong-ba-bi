@@ -15,8 +15,8 @@ Trả lời chủ dự án bằng tiếng Việt, ngắn gọn, dễ hiểu.
 
 | Phần | Ai sửa |
 |---|---|
-| `codex/out/`, `codex/BAO_CAO.md`, script trong `codex/tools/` (trừ `nap_codex.py`) | Codex |
-| `game/`, `tools/`, `KICH_BAN.md`, `codex/PHAN_HOI.md`, `codex/PROMPT_CODEX.md`, `codex/tools/nap_codex.py`, `codex/ref/` | Claude |
+| `codex/out/`, `codex/BAO_CAO.md`, script trong `codex/tools/` (trừ `nap_codex.py`, `kiem_glb.py`) | Codex |
+| `game/`, `tools/`, `KICH_BAN.md`, `codex/PHAN_HOI.md`, `codex/PROMPT_CODEX.md`, `codex/tools/nap_codex.py`, `codex/tools/kiem_glb.py`, `codex/ref/` | Claude |
 
 Cần đổi thứ thuộc phần của Claude (ví dụ kích thước, tên file, cách trải ảnh) thì ghi vào mục "Câu hỏi cho Claude" trong `codex/BAO_CAO.md`, đừng tự sửa.
 
@@ -26,7 +26,7 @@ Cần đổi thứ thuộc phần của Claude (ví dụ kích thước, tên fi
 2. Vẽ, rồi tự kiểm tra trong thư mục `codex/`:
    `python tools/nap_codex.py out .thu` (cần `pip install pillow`). Kết quả ghi vào `codex/KIEM_TRA.md`.
 3. Mở xem ảnh trong `codex/out/preview/`. Công cụ chỉ bắt lỗi kỹ thuật, không biết ảnh có đẹp hay đúng Bắc Bộ không.
-4. Cập nhật `codex/BAO_CAO.md`, rồi mở pull request vào `main`. Mỗi PHẦN một pull request.
+4. Cập nhật `codex/BAO_CAO.md`, rồi mở pull request vào `main`. Mỗi PHẦN một pull request. Rồi làm tiếp phần sau trong hàng đợi ở `codex/PHAN_HOI.md`, không cần chờ duyệt.
 5. Claude kiểm tra, lắp thử vào game, ghi kết quả vào pull request và `codex/PHAN_HOI.md`. Chưa đạt thì sửa tiếp trên chính nhánh đó.
 
 Không tự gộp pull request, không đẩy thẳng lên `main`.
