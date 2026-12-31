@@ -2,7 +2,7 @@
 import sys, os, json, time, pickle; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
 from PIL import Image
-from lap import *; from nhanvat import NV; from mat import *; from quanao import cat, roi, NoiSuy, min_trong; from chitiet import *; from toc import Dau
+from lap import *; from nhanvat import NV; from mat import *; from quanao import cat, roi, NoiSuy, min_trong; from chitiet import *; from toc import Dau, AZ as TOC_AZ; from mu import khan_van as mu_khan
 GAME = sys.argv[2] if len(sys.argv) > 2 else os.path.join(O, '../../game'); TAM = os.environ.get('TAM', '/tmp')
 def A(vai, mau, tay=.62, **k): return dict(dict(vai=vai, mau=mau, tay=tay, noi=.012, noi_tay=.014, dai=.045, suong=1.05, co='somi', co_rong=.034, khuy=5, khuy_mau='cfc6b0'), **k)
 def Q(vai, mau, ong=1.93, rong=.050, **k): return dict(dict(vai=vai, mau=mau, ong=ong, rong=rong, noi=.010), **k)
@@ -152,7 +152,7 @@ def lam(id):
     for _ in range(12): rc = .5 * rc + .25 * (np.roll(rc, 1, 0) + np.roll(rc, -1, 0))
     mf = f"vai:{D['ao']['vai']}:{D['ao']['mau']}:"
     if D['ao']['co'] != 'mayo':
-        for P, T, UV in co_ao(D['ao']['co'], bva, rc, D['ao']['co_rong'] * (h / 1.5) ** .5, None, .05 if D['ao']['co'] == 'sen' else .13): M.append(mon('co', mf, P, T, nhanA(P)))
+        for P, T, UV in co_ao(D['ao']['co'], bva, rc, D['ao']['co_rong'] * (h / 1.5) ** .5, None, .05 if D['ao']['co'] == 'sen' else .13, Tia((V, TB))): M.append(mon('co', mf, P, T, nhanA(P)))
     if D['ao']['khuy']:
         yc = rc[:, 1][np.argmax(rc[:, 2])]; y1 = PA[(np.abs(PA[:, 0]) < .03) & (bva.Nv[:, 2] > 0)][:, 1].min(); n = D['ao']['khuy']
         for y in np.linspace(yc - .035, y1 + .055, n):
@@ -185,6 +185,7 @@ def lam(id):
     P, T, UV = tam_luoi(10, 8, lambda u, v: tx(np.array([(u - .5) * .10 * (1 - .5 * v ** 3), lip - .040 + .014 * np.sin(v * 2.4) - .012 * (2 * u - 1) ** 2, zl - .14 + v * .085]))); m = mon('luoi', 'luoi', P, T, 'head', UV); m['M'] = {'O': np.repeat(H['O'][jm][None] * .8, len(P), 0)}; M.append(m)
     # tóc
     VT = VP.copy(); GT = dict(G); hd_ = Dau(VT, GT, vai if id in ('ti', 'him', 'nhai', 'ban', 'babi') else None, seed=ord(id[0]) + len(id)); tc = []
+    if id in ('teo', 'suu', 'dan', 'co', 'dl', 'lam', 'truong', 'ba45'): hd_.yv = np.interp(np.degrees(TOC_AZ), [0, 35, 52, 58, 64, 71, 77, 84, 90, 112, 120, 150, 180], [.27, .25, .19, .10, -.015, -.075, -.085, .005, .035, .035, -.10, -.27, -.30]); hd_.min_ = .055   # tóc mai ngang, sát vành tai
     if id in ('him', 'nhai'): hd_.yv[:3] -= [.036, .030, .012]
     if id in ('ti', 'him', 'nhai'): tc = hd_.bim(day=.006 if id != 'nhai' else .004, mai=id == 'ti', L=dict(ti=.24, him=.27, nhai=.24)[id], rho=dict(ti=.0070, him=.0072, nhai=.0058)[id], no=None if id != 'ti' else 1)
     elif id in ('teo', 'suu', 'dan'): tc = hd_.cua(.021, .008, 120)
@@ -193,15 +194,17 @@ def lam(id):
     elif id == 'dl': tc = hd_.cua(.020, .009, 110)
     elif id in ('lam', 'truong'): tc = hd_.cua(.008, .009 if id == 'lam' else .005, 10)
     elif id == 'ba45': tc = hd_.cua(.034, .022, 180, roi=.7, mai_dai=1.2)
-    elif id == 'ba': tc = hd_.keo_ve(hd_.huong((0, -.06, -.52)), .004, 9, 110) + hd_.van_nhung() + hd_.bui(hd_.huong((0, -.10, -.5)), .024, .6)
+    elif id == 'ba': tc = hd_.keo_ve(hd_.huong((0, -.06, -.52)), .004, 9, 110) + mu_khan(hd_) + hd_.bui(hd_.huong((0, -.10, -.5)), .024, .6)
     elif id == 'dn': tc = hd_.keo_ve(hd_.huong((0, -.12, -.5)), .004, 9, 110) + hd_.bui(hd_.huong((0, -.12, -.5)), .025, .7)
     elif id == 'ban': tc = hd_.keo_ve(hd_.huong((0, -.16, -.48)), .006, 9, 170) + hd_.duoi_ngua(hd_.huong((0, -.17, -.48)), .27)
     elif id == 'lang': hd_.yv[:3] += [.07, .08, .05]; tc = hd_.keo_ve(hd_.huong((0, .0, -.55)), .0035, 9, 90, day_dac=.8) + hd_.bui(hd_.huong((0, .0, -.55)), .021, .7) + hd_.rau(.23, 64, .062, {'O': H['O'][:B0]})
     elif id == 'babi': hd_.yv[:3] += [.05, .06, .04]; tc = hd_.xoa(.15, 80) + hd_.rau(.21, 50, .066, {'O': H['O'][:B0]})
-    if id == 'lam': tc += hd_.mu_mem('vai:muVai:59623f:')
-    if id == 'truong': tc += hd_.mu_coi('vai:muCoi:5c6442:')
+    import mu
+    if id == 'lam': tc = mu.mu_vai(hd_, tc, GAME)
+    if id == 'truong': tc = mu.mu_coi(hd_, tc, GAME)
+    if id in ('him', 'dn'): hd_.bv_full = Tia((VT, tam_giac([F0[i] for i in G0['body'] if hd_.W[F0[i]][:, 1].min() > -.66 and np.abs(hd_.W[F0[i]][:, 0]).max() < .37 and hd_.W[F0[i]][:, 2].max() > -.62]))); tc += mu.quai_non(hd_, H['O'][:B0], {'him': '7d3350', 'dn': '8b7f6c'}[id], bam=(.105, .060) if id == 'him' else (.112, .066))
     # da đầu dưới tóc sẫm lại
-    dm = next(m for m in M if m['ten'] == 'dau'); hh = hd_.cao_toc((dm['P'] - G['e']) / G['k']); tt_ = np.zeros(len(VP)); tt_[:] = hd_.tai; dd = 1 - np.minimum(1, [np.sqrt(((dm['P'][i] - VP[hd_.tai]) ** 2).sum(1).min()) < 1e-6 for i in range(len(dm['P']))]); dm['C'][:, 2] = 1 - ss(-.015, .06, hh) * dd * {'bi': .38}.get(id, .9)
+    dm = next(m for m in M if m['ten'] == 'dau'); hh = hd_.cao_toc((dm['P'] - G['e']) / G['k']); tt_ = np.zeros(len(VP)); tt_[:] = hd_.tai; dd = 1 - np.minimum(1, [np.sqrt(((dm['P'][i] - VP[hd_.tai]) ** 2).sum(1).min()) < 1e-6 for i in range(len(dm['P']))]); dm['C'][:, 2] = 1 - ss(-.015, .06, hh) * dd * {'bi': .38}.get(id, .97)
     M += tc
     # bóng khe kẽ
     dac = [m for m in M if m['mat'] not in ('the', 'long', 'rang', 'luoi')]; che = Tia(*[(m['P'], m['T']) for m in dac]); 

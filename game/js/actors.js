@@ -51,7 +51,7 @@ export class Actor{
 export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',mai:young?'lam':'babi',h:young?1.74:1.98,skin:young?0xa87248:0x8a6a4e,top:young?0x54402e:0x352a20,pants:0x28201a,xan:true,sleeve:true,thin:true,male:true,va:5,crop:young,lui:true,face:young?{sad:true,mustache:true}:{age:1,sad:true,blush:false},hair:young?0x1a1410:0xc4beb0,rau:0xc4beb0,rauDai:.3,beard:!young,seed:17});const vlGoc=mats,plain=m=>{const c=m.clone();c.vertexColors=false;c.onBeforeCompile=m.onBeforeCompile;return c};mats={...mats,toi:plain(mats.toi),coi:plain(mats.coi)};mats.toi.side=THREE.DoubleSide;mats.coi.bumpMap=mats.coi.map;mats.coi.bumpScale=3.2;const J=A.J,G=A.g;A.bent=young?.12:.34;A.eyes=[];
   if(!young){// áo tơi lá, nón mê
     (J.torG||J.tor).add(aoToi().mesh(vlGoc))
-    const n=nonMe(.38,.21);n.position.set(0,.062,-.012);n.rotation.x=-.1;(J.mu||J.dau).add(n);A.non=n}
+    const n=nonMe(.38,.21);n.position.set(0,.010,-.020);n.rotation.x=-.12;(J.mu||J.dau).add(n);A.non=n}
   const coi=mats.coi,ey=new THREE.MeshBasicMaterial({color:young?0x0c0806:0x0c0806});A.sacks=[];
   const sack=(x,y,z,ry)=>{const S=new THREE.Group();S.position.set(x,y,z);S.rotation.y=ry;const g=new THREE.SphereGeometry(.33,40,30);const p=g.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i);const q=1+.12*Math.sin(p.getX(i)*14+z*9)*Math.cos(p.getZ(i)*11);p.setXYZ(i,p.getX(i)*q*(yy>.18?.72:1),yy*1.24,p.getZ(i)*q*.92*(yy>.18?.72:1))}g.computeVertexNormals();const b=new THREE.Mesh(g,coi);b.castShadow=true;S.add(b);
     S.add(quaiBen().mesh(vlGoc));

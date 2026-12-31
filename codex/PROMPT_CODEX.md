@@ -54,6 +54,21 @@ Nếu không đẩy lên GitHub được: nén `out/` và `BAO_CAO.md` lại, ch
 
 ---
 
+## PHẦN 6 (thêm 1/1/2027): Soi người và cảnh, 24 ảnh
+
+Mục đích: chỉ cho Claude thấy chỗ nào còn giả. Không phải ảnh dùng trong game.
+
+Trong `codex/ref/soi/` có 24 ảnh chụp thẳng từ game: 16 ảnh người (`nguoi_<tên>.jpg`) và 8 ảnh cảnh (`canh_<tên>.jpg`).
+
+Với mỗi ảnh, làm hai việc:
+
+1. **Vẽ lại đúng góc đó cho như ảnh chụp thật.** Giữ nguyên vị trí người, khung hình, quần áo, giờ trong ngày. Chỉ sửa những gì làm nó trông giả: da, tóc, nếp vải, mũ nón, lá cây, đất, ánh sáng. Lưu `codex/out/soi/<cùng tên>.jpg`, cùng cỡ với ảnh gốc.
+2. **Ghi 3 chỗ giả nhất** vào `BAO_CAO.md`, xếp từ nặng tới nhẹ. Mỗi chỗ một dòng: ở đâu, sai thế nào, ngoài đời ra sao. Ví dụ: "Chân tóc mai của Tèo cắt thẳng như dán; tóc thật thưa dần trong khoảng 1 cm".
+
+Người thật để so là người nông thôn đồng bằng Bắc Bộ năm 1989, da rám nắng, quần áo cũ. Không làm người đẹp lên hay trẻ ra.
+
+Xong thì đẩy nhánh `codex/phan-6-soi` và mở pull request như các phần trước.
+
 ## PHẦN 2D (thêm 1/1/2027): Nét mặt còn thiếu, 19 ảnh
 
 ```text

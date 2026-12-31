@@ -1,10 +1,10 @@
 """Tóc, bím, búi, râu. Khung W: gốc giữa hai mắt, hai mắt cách nhau .24."""
 import numpy as np
 from lap import *
-AZ = np.radians([0, 35, 52, 64, 72, 80, 88, 112, 120, 150, 180]); YV = np.array([.27, .25, .19, .05, -.05, .0, .055, .055, -.10, -.27, -.30])
+AZ = np.radians([0, 35, 52, 58, 64, 68, 72, 77, 80, 84, 88, 112, 120, 150, 180]); YV = np.interp(np.degrees(AZ), [0, 35, 52, 64, 72, 80, 88, 112, 120, 150, 180], [.27, .25, .19, .05, -.05, .0, .055, .055, -.10, -.27, -.30])
 class Dau:
     def __init__(s, V, G, vat=None, lui=0., gay=0., seed=1):
-        s.V, s.e, s.k = V, G['e'], G['k']; s.W = (V - s.e) / s.k; s.g = np.random.default_rng(seed); s.F = [F0[i] for i in G0['body'] if s.W[F0[i]][:, 1].min() > -.5 and s.W[F0[i]][:, 2].min() > -.92]; s.T = tam_giac(s.F); s.bv = Tia((V, s.T)); s.c = s.e + s.k * np.array([0, .10, -.17]); s.yv = YV + np.array([lui, lui * 1.1, lui * .9] + [0] * 5 + [0, gay, gay]); s.N = s.bv.Nv; s.vat = vat; s.tim_tai()
+        s.V, s.e, s.k = V, G['e'], G['k']; s.W = (V - s.e) / s.k; s.g = np.random.default_rng(seed); s.F = [F0[i] for i in G0['body'] if s.W[F0[i]][:, 1].min() > -.5 and s.W[F0[i]][:, 2].min() > -.92]; s.T = tam_giac(s.F); s.bv = Tia((V, s.T)); s.c = s.e + s.k * np.array([0, .10, -.17]); s.yv = YV + np.array([lui, lui * 1.1, lui * .9] + [0] * 9 + [0, gay, gay]); s.N = s.bv.Nv; s.vat = vat; s.tim_tai()
     def cao_toc(s, W): a = np.abs(np.arctan2(W[..., 0], W[..., 2] + .17)); return W[..., 1] - np.interp(a, AZ, s.yv)
     def tim_tai(s):   # đỉnh thuộc vành tai: không mọc tóc
         W = s.W; b = np.unique(s.T); zz = np.linspace(-.62, .30, 24); r = [np.abs(W[b][(np.abs(W[b][:, 1] - .16) < .05) & (np.abs(W[b][:, 2] - z) < .05)][:, 0]).max(initial=.02) for z in zz]; t = np.zeros(len(W), bool); t[b] = (np.abs(W[b][:, 0]) > np.interp(W[b][:, 2], zz, r) + .034) & (W[b][:, 1] < .10) & (W[b][:, 1] > -.30) & (W[b][:, 2] < -.10) & (W[b][:, 2] > -.40)
@@ -97,7 +97,15 @@ class Dau:
         P, T, D, u = s.mu(day); i, T2, uv = s.cuc_uv(P, T, R, K); C = np.ones((len(i), 4)); C[:, 3] = D[i] * day_dac; m = mon('chom', 'toc', P[i], T2, 'head', uv, C); m['N'] = phap(P, T)[i]; B = []
         for q in range(so):
             a = s.g.uniform(-np.pi, np.pi) if q % 2 else s.g.uniform(-1.05, 1.05); y = np.interp(abs(a), AZ, s.yv) + .012 + (0 if q % 4 else s.g.uniform(0, .12)); B.append(s.the_tren(s.az(a, y), R, noi=day * .7, phong=.003, w=s.g.uniform(*w), mau=s.g.uniform(.85, 1.1)))
-        return [m, s.gom(B)]
+        return [m, s.gom(s.sach(B))]
+    def sach(s, B):   # bỏ lọn vắt ngang vành tai và lọn mọc lạc xuống cổ
+        E = s.V[s.tai]; o = []
+        for b in B:
+            P = b[0]; w = (P - s.e) / s.k; a = np.abs(np.arctan2(w[:, 0], w[:, 2] + .17))
+            if w[:, 1].min() < -.345: continue
+            if len(E) and np.linalg.norm(P[:, None] - E[None], axis=2).min() < .0085: continue
+            o.append(b)
+        return o
     def duoi_ngua(s, R, L=.25, day=.017):
         p0, d = s.diem(R, .012); X = s.day_thung(p0, dv(d * .8 + np.array([0, -.6, 0])), L, r=day * .8); m = 26; q = np.linspace(0, len(X) - 1, m); D = np.stack([np.interp(q, np.arange(len(X)), X[:, k]) for k in range(3)], 1); t, U, V_ = khung_duong(D); r = day * np.interp(np.linspace(0, 1, m), [0, .12, .5, 1], [.62, .95, 1, .35]); P, T, UV = ong(D, (r, r * .62), 12, 6.); k = ss(.05, .8, np.repeat(np.linspace(0, 1, m), 13)); w = np.zeros((len(P), 15), np.float32); w[:, 2] = 1 - k; w[:, 1] = k; O = [mon('duoi', 'toc', P, T, w, np.stack([UV[:, 0] * 1., UV[:, 1]], 1))]; B = []
         for a in s.g.uniform(0, 2 * np.pi, 30):

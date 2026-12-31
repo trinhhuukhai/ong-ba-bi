@@ -29,14 +29,26 @@ def buoc_di(bv, p, d, dai_, n, noi=.003):   # đi trên mặt vải
     for _ in range(n):
         s, nn, _d = bv.gan(q); e = d - nn * (d @ nn); e /= np.linalg.norm(e) + 1e-9; q = s + e * dai_ / n; s, nn, _d = bv.gan(q); o.append(s + nn * noi); q = s
     return o
-def co_ao(kieu, bv, r, rong, mau, mo=.05):
+def co_ao(kieu, bv, r, rong, mau, mo=.05, da=None):
     """r: vòng cổ (điểm, đã vuốt). Trả các mảnh lưới cổ."""
     c = r.mean(0); a = np.arctan2(r[:, 0] - c[0], r[:, 2] - c[2]); i = np.argsort(a); a, q = a[i], r[i]; a = np.concatenate([[a[-1] - 2 * np.pi], a, [a[0] + 2 * np.pi]]); q = np.vstack([q[-1], q, q[0]]); B = lambda t: np.array([np.interp(t, a, q[:, k]) for k in range(3)])
     M = []
     if kieu == 'tron':
         D = [B(t) for t in np.linspace(-np.pi, np.pi, 57)]; P, T, UV = ong(D, .0034, 6); M.append((P, T, UV))
     elif kieu == 'dung':
-        th = np.linspace(-np.pi + .02, np.pi, 61); f = lambda u, v: (lambda b, o: b - o * (.004 * v + .001) + np.array([0, rong * v * (1 - .35 * np.exp(-((abs(((u * 2 * np.pi - np.pi) + np.pi) % (2 * np.pi) - np.pi)) / .16) ** 2)), 0]) + o * .002)(B(u * 2 * np.pi - np.pi), np.array([np.sin(u * 2 * np.pi - np.pi), 0, np.cos(u * 2 * np.pi - np.pi)])); P, T, UV = tam_luoi(60, 4, f); M.append((P, T, UV))
+        # cổ đứng: ôm cổ nhưng luôn cách da 3,5 mm, mép trên cuộn tròn, xẻ giữa cổ trước
+        n, nv = 72, 6; th = np.linspace(-np.pi, np.pi, n + 1) + np.pi; th = np.linspace(.035, 2 * np.pi - .035, n + 1); O = np.stack([np.sin(th), 0 * th, np.cos(th)], 1); G = np.array([B((t + np.pi) % (2 * np.pi) - np.pi) for t in th]); k = np.minimum(th, 2 * np.pi - th); cao = rong * (1 - .30 * np.exp(-(k / .20) ** 2)); vg = []
+        for j in range(nv + 1):
+            v = j / nv; P = G + np.array([0, 1., 0]) * (cao * v)[:, None]; tr = np.array([c[0], 0, c[2]]); R = ((P - tr) * O).sum(1) - .004 * v
+            if da is not None:
+                for q in range(n + 1):
+                    a_ = np.array([c[0], P[q, 1], c[2] * .5 + P[:, 2].mean() * .5]); h, _ = da.ban(a_, O[q])
+                    if h is not None: R[q] = max(R[q] if v > 0 else 0, ((h - tr) * O[q]).sum() + .0035)
+            for _ in range(10): R[1:-1] = np.maximum(R[1:-1], .5 * R[1:-1] + .25 * (R[2:] + R[:-2]))
+            for _ in range(3): R[1:-1] = .5 * R[1:-1] + .25 * (R[2:] + R[:-2])
+            P[:, 0] = c[0] + O[:, 0] * R; P[:, 2] = c[2] + O[:, 2] * R; vg.append(P)
+        L = np.array(vg); L[0] = G + O * .0018 + [0, .0005, 0]; L = np.concatenate([[G + O * .0006 - [0, .007, 0]], L]); nv += 1; P = L.reshape(-1, 3); UV = np.array([(q / n, j / nv) for j in range(nv + 1) for q in range(n + 1)]); T = np.array([x for j in range(nv) for q in range(n) for x in ((j * (n + 1) + q, j * (n + 1) + q + 1, (j + 1) * (n + 1) + q + 1), (j * (n + 1) + q, (j + 1) * (n + 1) + q + 1, (j + 1) * (n + 1) + q))]); M.append((P, T, UV))
+        for e in (np.vstack([L[1:, 0], L[-1][1:-1], L[:0:-1, -1]]),): Pv, Tv, Uv = ong(e, .0014, 6); M.append((Pv, Tv, Uv))
     else:
         th = np.linspace(mo, 2 * np.pi - mo, 58); L = []
         for t in th:
