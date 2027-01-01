@@ -48,6 +48,49 @@ def duong_muc(P, T, w, muc):   # đường đồng mức trên lưới
         if (a > 0).all() or (a <= 0).all(): continue
         q = [P[t[i]] + (P[t[(i + 1) % 3]] - P[t[i]]) * a[i] / (a[i] - a[(i + 1) % 3]) for i in range(3) if (a[i] > 0) != (a[(i + 1) % 3] > 0)]; o.append((q[0], q[1], N[t].mean(0)[2] >= 0))
     return o
+def duong_may(P, T, w, muc):   # đường ráp tay áo: vuốt đường đồng mức thành một nét trơn cho mỗi bên, mỗi mặt
+    o = []; S = duong_muc(P, T, w, muc)
+    for sd in (True, False):
+        for sg in (1, -1):
+            q = np.array([(a + b) / 2 for a, b, f in S if f == sd and np.sign(a[0]) == sg])
+            if len(q) < 8: continue
+            y = q[:, 1]; y0, y1 = np.percentile(y, [6, 97]); k = (y >= y0) & (y <= y1); c = np.polyfit((y[k] - y0) / (y1 - y0), q[k][:, 0], 3); t = np.linspace(0, 1, 26); o.append(([(float(np.polyval(c, u)), float(y0 + (y1 - y0) * u)) for u in t], sd))
+    return o
+def gap_nep(P, T, h, kieu, X, hat, luc=1.):   # nếp gấp thật trên lưới: tay áo và gối dồn vòng, vạt áo và ống quần buông dọc
+    g = np.random.default_rng(hat); f = g.uniform(0, 6.28, 24); N = phap(P, T); y = P[:, 1] / h; d = np.zeros(len(P)); E = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); c = np.bincount(E.ravel(), minlength=len(P))
+    for _ in range(6): s_ = np.zeros_like(N); np.add.at(s_, E[:, 0], N[E[:, 1]]); np.add.at(s_, E[:, 1], N[E[:, 0]]); N = dv(N + s_ / np.maximum(c, 1)[:, None])
+    gai = lambda q, k=1.6: (np.cos(q) * .5 + .5) ** k
+    if kieu == 'ao':
+        ys, ye = X['aR'][1] / h, X['eR'][1] / h
+        for sg, a, e in ((1, 'aR', 'eR'), (-1, 'aL', 'eL')):
+            A_, B_ = np.array(X[a]), np.array(X[e]); ax = B_ - A_; L = np.linalg.norm(ax); ax /= L; r = P - A_; t = r @ ax / L; v = r - (r @ ax)[:, None] * ax; ph = np.arctan2(v[:, 2], v[:, 0] * sg); m = ss(.085, .112, np.abs(P[:, 0]) / h) * (np.sign(P[:, 0]) == sg)
+            vung = .35 * ss(.05, .35, t) + .9 * np.exp(-((t - 1.0) / .34) ** 2) + .45 * np.exp(-((t - .20) / .16) ** 2); q = t * L / .047 * 6.28 + 1.5 * np.sin(ph + f[0 + sg]) + .9 * np.sin(2 * ph + f[3 + sg]) + 1.2 * np.sin(t * 5 + f[5]); d += m * vung * .0062 * gai(q) * (.45 + .55 * np.sin(ph * 1.5 + t * 7 + f[6 + sg]) ** 2)
+        m = 1 - ss(.085, .105, np.abs(P[:, 0]) / h); th = np.arctan2(P[:, 0], P[:, 2] - P[:, 2].mean()); vat = ss(.72, .52, y); u = y * h
+        d += m * vat * .0085 * (gai(6 * th + f[8] + 2.2 * np.sin(u * 9 + f[9])) * .6 + gai(11 * th + f[10] + 1.7 * np.sin(u * 13 + f[11])) * .35)
+        d += m * .0042 * np.exp(-((y - .60) / .035) ** 2) * gai(u / .038 * 6.28 + 1.6 * np.sin(2 * th + f[12]) + 1.1 * np.sin(5 * th + f[13])) * (.4 + .6 * np.sin(1.5 * th + f[14]) ** 2)
+    else:
+        for sg, a, k_, e in ((1, 'lR', 'kR', 'fR'), (-1, 'lL', 'kL', 'fL')):
+            m = (np.sign(P[:, 0]) == sg) * ss(.52, .46, y); cx = np.interp(P[:, 1], [X[e][1], X[k_][1], X[a][1]], [X[e][0], X[k_][0], X[a][0]]); cz = np.interp(P[:, 1], [X[e][1], X[k_][1], X[a][1]], [X[e][2], X[k_][2], X[a][2]]); ph = np.arctan2(P[:, 0] - cx, P[:, 2] - cz); u = y * h
+            d += m * .0066 * ss(.50, .12, y) * (gai(4 * ph + f[15 + sg] + 1.4 * np.sin(u * 7 + f[17])) * .6 + gai(7 * ph + f[18] + 1.6 * np.sin(u * 11 + f[19 + (sg > 0)])) * .4)
+            vung = np.exp(-((y - X[k_][1] / h) / .035) ** 2) * (.55 + .45 * np.cos(ph + 3.14)) + 1.15 * np.exp(-((y - .095) / .035) ** 2); d += m * vung * .0062 * gai(u / .043 * 6.28 + 1.5 * np.sin(ph + f[21]) + 1.0 * np.sin(3 * ph + f[22]))
+        d += .0045 * np.exp(-((y - .50) / .03) ** 2) * gai(9 * np.arctan2(P[:, 0], P[:, 2]) + f[23] + 20 * (y - .5))
+    B = np.zeros(len(P)); B[np.unique(np.concatenate(bien(T)))] = 1
+    for _ in range(3): q = B.copy(); np.maximum.at(q, E[:, 0], B[E[:, 1]] * .6); np.maximum.at(q, E[:, 1], B[E[:, 0]] * .6); B = q
+    return P + N * (d * luc * (1 - .75 * B))[:, None]
+def nep_trong(PQ, TQ, PA, TA, ho=.010):   # cạp và ống quần nằm gọn dưới vạt áo ít nhất `ho` mét, khỏi lòi ra khi lệch hông
+    from mathutils.bvhtree import BVHTree
+    B = BVHTree.FromPolygons([tuple(map(float, p)) for p in PA], [tuple(map(int, t)) for t in TA]); n = np.cross(PA[TA[:, 1]] - PA[TA[:, 0]], PA[TA[:, 2]] - PA[TA[:, 0]]); n = dv(n); D = np.zeros_like(PQ); c = PA.mean(0); y0 = PA[:, 1].min()
+    for i in np.where(PQ[:, 1] > y0 - .004)[0]:
+        q, _, k, xa = B.find_nearest(Vector(PQ[i]), .07)
+        if q is None or PQ[i, 1] < q[1] - .004: continue
+        N = n[k].copy(); N[1] *= .2; N /= max(np.linalg.norm(N), 1e-9)
+        if N[0] * (q[0] - c[0]) + N[2] * (q[2] - c[2]) < 0: continue
+        d = float((PQ[i] - np.array(q)) @ N)
+        if d > -ho: D[i] = -N * min(ho + d, ho + .030)
+    E = np.vstack([TQ[:, [0, 1]], TQ[:, [1, 2]], TQ[:, [2, 0]]]); m = np.bincount(E.ravel(), minlength=len(PQ)); m = np.maximum(m, 1)[:, None]; L0 = np.linalg.norm(D, axis=1, keepdims=True); G = D.copy()
+    for _ in range(8):
+        s_ = np.zeros_like(G); np.add.at(s_, E[:, 0], G[E[:, 1]]); np.add.at(s_, E[:, 1], G[E[:, 0]]); G = .5 * G + .5 * s_ / m; l = np.linalg.norm(G, axis=1, keepdims=True); G = np.where(l < L0, D, G)
+    return PQ + G
 def ve_mep(tr, P, T, R, sau=.013):
     N = phap(P, T); y0 = {}; tam = {}
     ring = {int(v) for r in R for v in r}; d = {v: np.zeros(3) for v in ring}
@@ -85,13 +128,14 @@ def lam(id):
     TB = tam_giac([F0[i] for i in G0['body']]); B0 = 13380; ns = NoiSuy(V, ['body']); M = []
     # quần áo
     def may(P, F, X0, o, kieu):
-        T = tam_giac(F); R = bien(T); P = muot_bien(P, T, R, 10 if not o.get('rach') else 3); w = ns(X0, {k: W[:, i] for i, k in enumerate(XUONG)}); E = np.array(list({tuple(sorted((int(t[i]), int(t[(i + 1) % 3])))) for t in T for i in range(3)})); w = min_trong(w, E, len(P), 5); w = np.stack([w[k] for k in XUONG], 1)
+        T = tam_giac(F); R = bien(T); P = gap_nep(muot_bien(P, T, R, 10 if not o.get('rach') else 3), T, h, kieu, X, len(id) * 31 + ord(id[0]) + ord(id[-1]) * 3 + (kieu == 'ao'), {'detKim': .45, 'theDen': .8}.get(o['vai'], 1.)); w = ns(X0, {k: W[:, i] for i, k in enumerate(XUONG)}); E = np.array(list({tuple(sorted((int(t[i]), int(t[(i + 1) % 3])))) for t in T for i in range(3)})); w = min_trong(w, E, len(P), 5); w = np.stack([w[k] for k in XUONG], 1)
         if kieu == 'ao':
-            for a in 'LR': k = w[:, IX['l' + a]] * .55 + w[:, IX['k' + a]]; w[:, 0] += k; w[:, IX['l' + a]] *= .45; w[:, IX['k' + a]] = 0
+            bam = .90 if o.get('dai', 0) > .15 else .58
+            for a in 'LR': k = w[:, IX['l' + a]] * (1 - bam) + w[:, IX['k' + a]] * (.25 if bam > .8 else 1); w[:, 0] += k; w[:, IX['l' + a]] = w[:, IX['l' + a]] * bam + w[:, IX['k' + a]] * (.75 if bam > .8 else 0); w[:, IX['k' + a]] = 0
             w[:, 1] += w[:, 2] * .85; w[:, 2] *= .15; w[:, [IX['aL'], IX['eL'], IX['wL']]] *= 1
         w /= np.maximum(w.sum(1, keepdims=True), 1e-6); return P, T, R, w
-    PA, TA, RA, WA = may(PA, FA, XA, D['ao'], 'ao'); PQ, TQ, RQ, WQ = may(PQ, FQ, XQ, D['quan'], 'quan')
-    d = PA - VP[:B0].mean(0); bva = Tia((PA, TA)); bvq = Tia((PQ, TQ)); vai = Tia((PA, TA), (PQ, TQ)); vai_da = vai if not D.get('tron_da') else bvq
+    PA, TA, RA, WA = may(PA, FA, XA, D['ao'], 'ao'); PQ, TQ, RQ, WQ = may(PQ, FQ, XQ, D['quan'], 'quan'); PQ0 = PQ; PQ = nep_trong(PQ, TQ, PA, TA, .034 if D['ao'].get('dai', 0) > .15 else .017)
+    d = PA - VP[:B0].mean(0); bva = Tia((PA, TA)); bvq = Tia((PQ0, TQ)); vai = Tia((PA, TA), (PQ0, TQ)); vai_da = vai if not D.get('tron_da') else bvq
     TB2 = bo_khuat(VP[:B0], TB, vai_da, 2); TQ2 = bo_khuat(PQ, TQ, bva, 3); print('  da còn', len(TB2), 'quần còn', len(TQ2), len(TQ))
     # dép: nhấc người lên bằng bề dày đế
     DP = []
@@ -106,7 +150,7 @@ def lam(id):
         if kieu == 'ao':
             tay = w[:, [IX[k] for k in ('aL', 'eL', 'wL', 'aR', 'eR', 'wR')]].sum(1)
             if o['tay'] > 0:
-                for a, b_, sd in duong_muc(P, T, tay, .55): tr.net([a[:2], b_[:2]], sd, (58, 58, 58, 150), 2.4)
+                for Q_, sd in duong_may(P, T, tay, .55): tr.net(Q_, sd, (66, 66, 66, 125), 2.0); tr.net([(x + np.sign(x) * .0035, y) for x, y in Q_], sd, (150, 149, 146, 90), 1.2)
             yc = P[r][np.argmax(P[r][:, 2])][1]; yb = P[r][np.argmin(P[r][:, 2])][1]; than_ = np.abs(P[:, 0]) < .03; y1 = P[than_ & (N[:, 2] > 0)][:, 1].min()
             if o['co'] in ('somi', 'sen', 'tron') and o['khuy']:
                 for x, m in ((-.015, 1), (.015, 0)): tr.net([(x, yc), (x, y1)], True, (64, 64, 64, 165 if m else 90), 2.2 if m else 1.2); tr.chi([(x * .8, yc), (x * .8, y1)], True)

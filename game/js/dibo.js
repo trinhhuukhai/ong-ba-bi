@@ -34,28 +34,36 @@ export function diBo(A,dt){const J=A.J,D=A.db??=soDo(J),K=KIEU[J.H.id]||K0,P=A.g
   // đứng xoay người: giậm chân tại chỗ mà quay
   let quay=0;if(v<=.05&&!A.fake&&/idle|carry|torch/.test(A.pose)){const q=abs(A.lech||0);if(q>(D.quay?.10:.45))quay=1}D.quay=quay;
   const di=v>.05||quay;if(di){if(D.w<.02){D.p=.31+(Math.random()<.5?.5:0);D.r=0}D.dung=0}else if(!D.dung&&D.w>0){D.dung=1;D.sau=F_x(D,K)}
-  D.w=clamp(D.w+(di?dt*5:-dt*2.7));g.di=di&&!quay;g.w=D.w;if(!D.w)return g;
+  D.w=clamp(D.w+(di?dt*5:-dt*2.7));g.di=di&&!quay;g.w=D.w;yen(A,D,K,dt);if(!D.w){g.W=g.r=g.hx=g.hy=g.hz=g.tx=g.dy=0;themYen(D,1);return g}
   const L=D.L0+D.c*.5;if(quay){D.r=0;D.e=.35;D.S=.5*L;D.be=.64;D.A=.012;D.sh=0;D.th=.03;D.tt=.16;D.nh=L*.045;D.p+=dt*1.25;if(D.vh===undefined)D.vh=.2}else if(di){const vh=v/sqrt(9.81*L),R=smooth((vh-(A.run?.45:.66))/.14);D.r=clamp(D.r+clamp(R-D.r,-dt*4,dt*4));const r=D.r;D.vh=vh;D.S=L*lerp(2.22*Math.pow(vh,.55)*K.b,2.45*Math.pow(vh,.75),r);D.be=lerp(.62,clamp(.46-.10*vh,.26,.38),r);D.A=D.S*D.be/2;D.sh=D.A*lerp(.20,.38,r);const e=clamp(vh/.45,.35,1.15);D.e=e;D.th=lerp(.30,.05,r)*e*(1-K.gap);D.tt=lerp(.86,1.0,r)*e*(1-K.gap*.8);D.nh=L*lerp(.068*K.nhac*(.5+.5*e),.16*clamp(vh/1.1,.5,1.25),r);D.p+=dt*v/D.S}
   const{p,r,e}=D,W=smooth(D.w),q=VT*p,C=cos(q),s=sin(q);g.W=W;g.r=r;
   g.hy=lerp(.085,.13,r)*e*C*W;g.hz=-lerp(.045,.05,r)*K.lac*(.4+.6*e)*s*W;g.hx=-lerp(.017,.010,r)*K.lac*J.k*s*W;
   const vai=lerp(.075,.20,r)*e*K.tay;g.ty=-g.hy-vai*C*W;g.tz=-g.hz*.95+lerp(.012,.02,r)*K.lac*s*W;g.tx=(lerp(.035*e,.17,r)+K.nguoi+.012*cos(2*q-.6))*W;g.dy=vai*C*W*.9;g.dz=-(g.hz+g.tz)*.85;
-  const a=lerp(.09+.24*e,.62,r)*K.tay,c1=cos(q-.2),ft=(1-cos(q-.55))/2,lu=lerp(.07,.06,r);g.aL=a*c1+lu;g.aR=-a*c1+lu;g.eL=-(lerp(.13,1.35,r)+lerp(.06+.20*e,.42,r)*ft);g.eR=-(lerp(.13,1.35,r)+lerp(.06+.20*e,.42,r)*(1-ft));g.zL=-.115+lerp(.07,.16,r)*ft;g.zR=.115-lerp(.07,.16,r)*(1-ft);g.co=.10*sin(q-.9);
+  const a=lerp(.09+.24*e,.62,r)*K.tay,c1=cos(q-.2),ft=(1-cos(q-.55))/2,lu=lerp(.07,.06,r);g.aL=a*c1+lu;g.aR=-a*c1+lu;g.eL=-(lerp(.13,1.35,r)+lerp(.06+.20*e,.42,r)*ft);g.eR=-(lerp(.13,1.35,r)+lerp(.06+.20*e,.42,r)*(1-ft));g.zL=-.115+lerp(.07,.16,r)*ft;g.zR=.115-lerp(.07,.16,r)*(1-ft);g.co=.10*sin(q-.9);themYen(D,1-W);
   A.ph=q;return g}
+// Đứng yên: dồn sức lên một chân, hông lệch, vai nghiêng ngược lại, chân kia chùng gối và chếch mũi; lâu lâu đổi chân. Mỗi người một thế
+const DUNG=/^(idle|carry|torch|point|wave|cry|hug|fold|cover)$/,GIA=/^(ba|lang|babi|ba45)$/;
+function yen(A,D,K,dt){const J=A.J,h=J.H.h;let Y=D.y;if(!Y){const r=()=>Math.random(),ph=r()<.5?1:-1,gia=GIA.test(J.H.id),be=h<1.4;Y=D.y={tr:ph,t:ph,h:r()*8,e:0,c:r()*9,lac:gia?.55:be?1.1:.9,L:{},R:{}};const tr=r()<.5?1:-1,dx=(gia?.012:.020)+r()*.008,dz=(gia?.016:.026)+r()*.016;for(const s of['L','R']){const sg=s==='L'?-1:1;Y[s].x=-sg*dx*h;Y[s].z=sg*tr*dz*h;Y[s].o=sg*((gia?.20:.16)+r()*.20+(sg*tr>0?.10:0))}Y.tay=[r()*.10-.03,r()*.10-.03,-.10-r()*.16,-.10-r()*.16]}
+  Y.ok=DUNG.test(A.pose)&&!A.ngoi;Y.e=Y.ok?1:0;if((Y.h-=dt)<0){Y.h=7+Math.random()*10;Y.t=-Y.t*(.7+Math.random()*.3)/Math.max(.7,abs(Y.t))}Y.tr+=(Y.t-Y.tr)*clamp(dt*1.5);Y.c+=dt;Y.s=Y.tr*Y.lac+.06*sin(Y.c*.47)}
+// cộng thế đứng vào các góc thân, hông; w: phần đứng yên
+function themYen(D,w){const Y=D.y,s=Y.s,e=w*Y.e,k=D.L0;g.yen=e;g.tn=0;if(!e){if(!D.w)g.ty=g.tz=g.dz=0;return}if(!D.w)g.ty=g.tz=g.dz=0;g.hx+=s*.034*k*e;g.hz+=s*.058*e;g.hy+=-s*.055*e;g.ty+=(s*.075+.020*sin(Y.c*.31))*e;g.tz+=-(s*.098+.008*sin(Y.c*.61))*e;g.dz+=(s*.030)*e;g.tn=.018*abs(s)*e}
+// cao hông khi đứng lệch: chân trụ gần thẳng, chân kia tự chùng
+function hongYen(D,y0){const Y=D.y;if(!Y.ok)return y0;let m=9;const c=cos(g.hz),n=sin(g.hz);for(const s of['L','R']){const M=D[s],ox=M.o[0]*c-M.o[1]*n,oy=M.o[0]*n+M.o[1]*c,dx=g.hx+ox-(M.f[0]+Y[s].x),dz=M.o[2]-(M.f[1]+Y[s].z),R=(D.a+D.b)*.9965;m=min(m,D.c+sqrt(max(.01,R*R-dx*dx-dz*dz))-oy)}return min(y0,m)}
 const F_x=(D,K)=>ban(D,K,D.p,T0).x<ban(D,K,D.p+.5,T1).x?'L':'R';
 const QX=new THREE.Quaternion(),QZ=new THREE.Quaternion(),X1=new THREE.Vector3(1,0,0),Z1=new THREE.Vector3(0,0,1);
 // đặt hông và hai chân; y0 là cao hông khi đứng yên
-export function datChan(A,y0,dt){const J=A.J,D=A.db,K=KIEU[J.H.id]||K0,{p,r,be,w}=D,W=g.W,G=K.gap;ban(D,K,p,F.L);ban(D,K,p+.5,F.R);
+export function datChan(A,y0,dt){const J=A.J,D=A.db,K=KIEU[J.H.id]||K0,{p,r,be,w}=D,W=g.W,Y=D.y,ye=Y.e;if(w){ban(D,K,p,F.L);ban(D,K,p+.5,F.R)}else for(const o of[F.L,F.R]){o.x=o.t=0;o.y=D.c}y0=lerp(y0,hongYen(D,y0),ye);const yw=lerp(ye,1,W),xa=hypot(A.g.position.x-(D.qx??1e9),A.g.position.z-(D.qz??1e9))>.5;D.qx=A.g.position.x;D.qz=A.g.position.z;
   // cao hông: cao nhất có thể mà không chân nào phải duỗi quá tầm, cộng nhịp nhún (đi: cao lúc đứng một chân; chạy: cao lúc bay)
-  const hong=caoHong(D,K);
+  const hong=w?caoHong(D,K):y0;
   // mặt đất dưới từng bàn chân: dốc đê, bậc thềm
-  let doc=0;const w0=A.w;if(w0&&A.fy===undefined){const P=A.g.position,cy=cos(A.yaw),sy=sin(A.yaw),k=clamp(dt*16);for(const s of['L','R']){const ax=D[s].f[0]*.7,az=D[s].f[1]+F[s].x*W,X=P.x+ax*cy+az*sy,Z=P.z-ax*sy+az*cy,h=w0.h(X,Z),n=w0.ground(X,Z)-h;D['n'+s]=D.w<.1?n:lerp(D['n'+s]||0,n,k);D['d'+s]=clamp(h+D['n'+s]-P.y,-.30,.30)}
+  let doc=0;const w0=A.w;if(w0&&A.fy===undefined){const P=A.g.position,cy=cos(A.yaw),sy=sin(A.yaw),k=clamp(dt*16);for(const s of['L','R']){const ax=D[s].f[0]*.7,az=D[s].f[1]+F[s].x*W+Y[s].z*(1-W)*ye,X=P.x+ax*cy+az*sy,Z=P.z-ax*sy+az*cy,h=w0.h(X,Z),n=w0.ground(X,Z)-h;D['n'+s]=D.w<.1?n:lerp(D['n'+s]||0,n,k);D['d'+s]=clamp(h+D['n'+s]-P.y,-.30,.30)}
     if(w0.ground(P.x,P.z)-w0.h(P.x,P.z)<.03)doc=clamp(atan2(w0.h(P.x+sy*.2,P.z+cy*.2)-w0.h(P.x-sy*.2,P.z-cy*.2),.4),-.5,.5);doc=D.doc=lerp(D.doc||0,doc,clamp(dt*10))}else D.dL=D.dR=D.doc=0;
-  D.dH=lerp(D.dH||0,min(0,D.dL,D.dR)*.8+max(0,min(D.dL,D.dR))*.6,clamp(dt*9));
-  const H=J.hip,hy=lerp(y0,hong,W)+D.dH*W;H.position.set(g.hx,hy,D.z);H.rotation.set(0,g.hy,g.hz);
+  D.dH=lerp(D.dH||0,min(0,D.dL,D.dR)*.8+max(0,min(D.dL,D.dR))*.6,xa?1:clamp(dt*9));
+  const H=J.hip,hy=lerp(y0,hong,W)+D.dH*yw;H.position.set(g.hx,hy,D.z);H.rotation.set(0,g.hy,g.hz);
   for(const s of['L','R']){const M=D[s],o=F[s],sg=s==='L'?-1:1;let k=W;if(D.dung){k=D.sau===s?smooth((w-.42)/.58):smooth(w/.62);}
-    const nh=D.dung?sin(PI*k)*.045*D.L0*min(1,abs(o.x)/(.2*D.L0)):0,mo=-sg*-K.mo*W;
+    const nh=D.dung?sin(PI*k)*.045*D.L0*min(1,abs(o.x)/(.2*D.L0)):0,mo=sg*K.mo*W+Y[s].o*(1-k)*ye,f0=M.f[0]+Y[s].x*ye,f1=M.f[1]+Y[s].z*ye*(1-k);
     // cổ chân trong hệ người
-    const ax=lerp(M.f[0],sg*lerp(.040,.022,r)*K.rong*J.k+(M.f[0]-sg*.040*J.k)*.45,k),ay=lerp(D.c,o.y,k)+nh+D['d'+s]*W,az=M.f[1]+o.x*k,pt=o.t*k-doc*W;
+    const ax=lerp(f0,sg*lerp(.040,.022,r)*K.rong*J.k+(M.f[0]-sg*.040*J.k)*.45,k),ay=lerp(D.c,o.y,k)+nh+D['d'+s]*yw,az=f1+o.x*k,pt=o.t*k-doc*W;
     // về hệ hông rồi về hệ đùi (đã xoay mũi chân)
     let x=ax-g.hx,y=ay-hy,z=az;const hY=g.hy;let c=cos(-hY),n=sin(-hY);[x,z]=[x*c+z*n,-x*n+z*c];c=cos(-g.hz);n=sin(-g.hz);[x,y]=[x*c-y*n,x*n+y*c];x-=M.o[0];y-=M.o[1];z-=M.o[2];
     const ry=mo-hY;c=cos(-ry);n=sin(-ry);[x,z]=[x*c+z*n,-x*n+z*c];
