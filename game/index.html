@@ -38,6 +38,7 @@
 <div id="opt" class="sheet" hidden></div>
 <div id="pause" class="sheet" hidden></div>
 <div id="load"><div class="k"><h1>Ba Bị</h1><p id="lt">Đang dựng làng</p><div class="bar"><i></i></div><p class="n">Truyện và nhân vật là hư cấu. Mặt bằng làng dựng từ dữ liệu bản đồ có thật.</p><button id="enter" hidden>Vào làng</button></div></div>
+<script>addEventListener('error',function(e){if(window.READY||window.ERR)return;var t=e.target,m=e.message||(t&&t.tagName==='SCRIPT'?'không tải được mã trò chơi':'');if(m)document.getElementById('lt').textContent=/webgl/i.test(m)?'Không dựng được làng. Máy hoặc trình duyệt này chưa bật WebGL 2.':'Không dựng được làng. Hãy tải lại trang, hoặc cập nhật trình duyệt nếu đã cũ. Lỗi: '+m.slice(0,140)},true)</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
