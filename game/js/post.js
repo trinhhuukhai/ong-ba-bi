@@ -1,6 +1,11 @@
 // Ánh sáng sau khi dựng hình: bóng tiếp xúc (AO), tia nắng xuyên sương, nắng nhuộm sương, xoá phông như ống kính,
 // quầng sáng nhiều lớp, đường cong màu kiểu máy ảnh (AgX), hạt phim, lỗ bị cói
 import * as THREE from '../vendor/three.module.js';
+// Mặt phẳng suy biến cho pháp tuyến 0 -> chia cho 0 -> điểm ảnh sáng vô cực, loang thành đốm trắng khi xoá phông. Chặn từ gốc, và chặn lần nữa ở đầu ra.
+{const K=THREE.ShaderChunk,t=(k,a,b)=>{if(!K[k].includes(a))console.warn('chunk đổi:',k);K[k]=K[k].replace(a,b)};
+  t('bumpmap_pars_fragment','return normalize( abs( fDet ) * surf_norm - vGrad );','vec3 q_=abs(fDet)*surf_norm-vGrad;float l_=dot(q_,q_);return l_>1e-9&&l_<1e9?q_*inversesqrt(l_):surf_norm;');
+  t('normal_vertex','vNormal = normalize( transformedNormal );','vNormal=dot(transformedNormal,transformedNormal)>1e-12?normalize(transformedNormal):vec3(0.,1.,0.);');
+  t('opaque_fragment','gl_FragColor =','if(!(dot(abs(outgoingLight),vec3(1.))<300.))outgoingLight=vec3(0.);\ngl_FragColor =')}
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const DEP='uniform sampler2D dt;uniform vec2 nf;float ld(vec2 p){float z=texture2D(dt,p).r;return nf.x*nf.y/(nf.y-z*(nf.y-nf.x));}';
 const F=v=>({value:v}),V=(x,y,z)=>F(new THREE.Vector3(x,y,z)),V2=()=>F(new THREE.Vector2());
@@ -30,7 +35,7 @@ export class Post{
       vec3 agx(vec3 v){const mat3 A=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);const mat3 I=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);
         v=A*max(v,vec3(1e-10));v=clamp((log2(v)+12.47393)/(4.026069+12.47393),0.,1.);vec3 x=v*v,y=x*x;v=15.5*y*x-40.14*y*v+31.96*y-6.868*x*v+.4298*x+.1191*v-.00232;
         v=pow(max(v,0.),vec3(1.24));float l=dot(v,vec3(.2126,.7152,.0722));v=l+(v-l)*1.32;return clamp(I*v,0.,1.);}
-      void main(){vec2 p=u;vec2 c=p-.5;float r=length(c*vec2(asp,1.)*.85);p+=c*r*r*(.012+.05*fear);if(fear>.01)p+=vec2(sin(time*9.+p.y*14.),cos(time*7.+p.x*11.))*.0016*fear;
+      void main(){vec2 p=u;vec2 c=p-.5;float r=length(c*vec2(asp,1.)*.85);p+=c*(r*r-.1806*(asp*asp+1.))*(.012+.05*fear);if(fear>.01)p+=vec2(sin(time*9.+p.y*14.),cos(time*7.+p.x*11.))*.0016*fear;
         float ca=(.0006+.0045*fear)*r;vec3 s=vec3(texture2D(t,p+c*ca).r,texture2D(t,p).g,texture2D(t,p-c*ca).b);float dk=0.;if(dofK>0.){vec4 f=texture2D(dofT,p);dk=f.a;s=mix(s,f.rgb,dk);}
         float z=ld(p);float l0=max(s.r,max(s.g,s.b));float ao=mix(1.,texture2D(aoT,p).r,aoK*exp(-z*fogD*1.6));s*=mix(vec3(1.),mix(vec3(ao),vec3(1.),vec3(.10,.04,0.)*(1.-ao)),1.-smoothstep(.7,1.6,l0)*.7);
         // nắng nhuộm vào hơi sương theo hướng nhìn

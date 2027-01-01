@@ -1,5 +1,5 @@
 // Ngày 1 đến ngày 4. Kịch bản đầy đủ: KICH_BAN.md
-import {dongThoc,THREE,SITE,loc,L,V3,B,BH,ang,yaw,AM,scene,stand,hide,put,mv,step,lead,mesh,giayKeo,dep,nonLa,taiNai,chai,longVit,chumRong as chum,voi,voiCaLang,denNha,duoc,denTay,sang,toi,lai,near,cut,dist,clamp,angLerp,canvasTex} from './kit.js';
+import {dongThoc,THREE,SITE,loc,L,V3,B,BH,ang,yaw,AM,scene,stand,hide,put,mv,step,lead,mesh,giayKeo,dep,nonLa,taiNai,chai,longVit,chumRong as chum,voi,voiCaLang,chumSang,denNha,duoc,denTay,sang,toi,lai,near,cut,dist,clamp,angLerp,canvasTex} from './kit.js';
 const by=SITE.nhaBa.ry;
 export const HTX=loc(SITE.htx,0,4.6),DA=[50,157];
 const xeKeo=(G,x,z,ry)=>G.item(L.xeKeo,x,z,undefined,ry);
@@ -92,7 +92,7 @@ export async function ngay3(G){const{C,w,snd,ui}=G,{ti,ba,lam,him,suu,dan,bi,tru
   G.item(L.manAnh,...sc);const mc=[43.6,-83.6];G.item(L.mayChieu,...mc,undefined,Math.PI);
   const cam=new THREE.PerspectiveCamera(44,512/340,.1,260);cam.position.set(44.6,2.35,-83.6);cam.lookAt(43.2,1.0,-97);cam.layers.enable(1);cam.updateMatrixWorld();const fm=G.film(cam),scr=G.rt.scr=mesh(G,new THREE.PlaneGeometry(6.6,4.4),fm,X,2.8,-103.85);
   const seats=[['v0',38.2,-97.4],['v1',39.6,-98.6],['v2',45.4,-98.2],['v3',47,-96.6],['v4',36.6,-95.6],['v5',48.6,-98],['suu',40.6,-96.2],['dan',44.4,-96.6],['bi',39.2,-95]];for(const[k,x,z]of seats)stand(G,k,[x,z],sc,'sit');stand(G,truong,[34.6,-92],sc,'fold');const cart=[49.6,-93.2];xeKeo(G,cart[0]+.9,cart[1]+.4,2.2);stand(G,lam,cart,sc);stand(G,him,[43.2,-94.4],sc,'sit');
-  const beam=mesh(G,new THREE.ConeGeometry(2.6,20,20,1,true).rotateX(Math.PI/2).translate(0,0,10),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,vertexShader:'varying vec3 n,v;varying float k;void main(){k=position.z/20.;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'varying vec3 n,v;varying float k;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),2.5);gl_FragColor=vec4(vec3(1.,.93,.76)*e*(1.-k*.75)*.035,1.);}'}),43.6,1.1,-84);beam.rotation.y=Math.PI;beam.rotation.x=-.08;beam.castShadow=false;
+  const beam=chumSang(G,[43.6,1.5,-84],[X,2.8,-103.8]);
   G.flame(X,2.9,-101.6,.01,{I:7,r:16,col:0xcfd8ff});put(G,[47,-64],[42,-94]);G.fade(0,1.2).catch(()=>{});ui.obj('Vào sân kho, ngồi xuống cạnh cái Hĩm');await G.use([42,-94.4],'Ngồi xuống',{r:2.8,label:'Cạnh Hĩm'});
   put(G,[42,-94.4],[42,-104]);G.p.locked=1;G.eyeH=.72;ui.obj('');G.noMap=true;snd.setMusic(null);snd.ambience({may:.2,dam:.08,de:.12},2);await G.say('d3_06',him,{flat:1});await G.wait(5);
   // phim chiếu chính sân kho
