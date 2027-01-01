@@ -1,13 +1,13 @@
 // Vẽ toàn bộ chất liệu bằng canvas: không dùng ảnh ngoài
 import * as THREE from '../vendor/three.module.js';
-import {rng,fbm,clamp} from './util.js';
+import {rng,fbm,clamp,tep} from './util.js';
 const S=256;
 // ảnh vẽ ngoài (assets/manifest.json). Thiếu tệp nào thì dùng bản canvas của tệp đó
 export const ASSETS={tex:{},face:{},toc:{},da:{},ao:{},quan:{},vai:{},do:{},canh:{},art:{},troi:{},mieng:{}};
 const LAP=new Set(['toc/den','toc/chay','toc/bac','da/tre','da/gia','do/muCoi','do/muVai','do/khanDo','do/khanNhung','do/manTuyn']);
 const imgTex=(im,repeat)=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
-export async function loadAssets(){let m;try{m=await(await fetch('assets/manifest.json')).json()}catch{return}
-  await Promise.all(Object.keys(ASSETS).filter(d=>Array.isArray(m[d])).flatMap(d=>m[d].map(async f=>{try{const im=new Image();im.src=`assets/${d}/${f}`;await im.decode();const k=f.replace(/\.\w+$/,'');ASSETS[d][k]=d==='tex'||d==='art'||d==='canh'?im:imgTex(im,LAP.has(d+'/'+k)||d==='quan'||k.endsWith('_tay'))}catch{console.info('bỏ qua ảnh',d,f)}})));Object.assign(ASSETS.mieng,m.mieng);for(const k in ASSETS.troi){const t=ASSETS.troi[k];t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}}
+export async function loadAssets(){let m;try{m=await(await fetch(tep('assets/manifest.json'))).json()}catch{return}
+  await Promise.all(Object.keys(ASSETS).filter(d=>Array.isArray(m[d])).flatMap(d=>m[d].map(async f=>{try{const im=new Image();im.src=tep(`assets/${d}/${f}`);await im.decode();const k=f.replace(/\.\w+$/,'');ASSETS[d][k]=d==='tex'||d==='art'||d==='canh'?im:imgTex(im,LAP.has(d+'/'+k)||d==='quan'||k.endsWith('_tay'))}catch{console.info('bỏ qua ảnh',d,f)}})));Object.assign(ASSETS.mieng,m.mieng);for(const k in ASSETS.troi){const t=ASSETS.troi[k];t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}}
 function make(draw,{size=S,alpha=false,repeat=true,seed=1}={}){
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});draw(g,size,rng(seed));
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;

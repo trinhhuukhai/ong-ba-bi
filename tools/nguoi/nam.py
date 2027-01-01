@@ -1,4 +1,4 @@
-"""Thế nắm tay phải (cán đuốc, quai đèn, gậy) cho mọi người: độ dời từng đỉnh bàn tay, ghi game/nguoi/nam.bin. python nam.py <thư mục game>"""
+"""Thế nắm hai bàn tay (cán đuốc, quai đèn, gậy; tay khum lúc đi, nắm hờ lúc chạy) cho mọi người: độ dời từng đỉnh bàn tay, ghi game/nguoi/nam.bin. python nam.py <thư mục game>"""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy.spatial import cKDTree
@@ -20,9 +20,13 @@ def mot(id):
     raw = open(f'{GAME}/nguoi/{id}.bin', 'rb').read(); L = int(np.frombuffer(raw, np.uint32, 1)[0]); H = json.loads(raw[4:4 + L]); o = 4 + L; ra = None; dep = np.array([0, H['xuong']['wR'][1] - w0[1], 0]); A = [q + dep for q in A]; C = C + dep   # đế dép nâng người lên
     for i, m in enumerate(H['mon']):
         if not m['ma'].startswith('da:') or m['ma'] == 'da:dau': continue
-        n = m['nv']; Q = np.frombuffer(raw, np.uint16, n * 3, o + m['P']).reshape(-1, 3) / 65535 * m['sc'] + m['lo']; J = np.frombuffer(raw, np.uint8, n * 4, o + m['J']).reshape(-1, 4); W = np.frombuffer(raw, np.uint8, n * 4, o + m['W']).reshape(-1, 4); tay = (W * (J == IX['wR'])).sum(1) > 60
-        if tay.sum() < 100: continue
-        co = np.flatnonzero(he['banL'][:13380] > .2); ix = np.flatnonzero(tay); d, e = cKDTree(A[0][co]).query(Q[ix], k=3); w = 1 / (d + 1e-5) ** 2; w /= w.sum(1, keepdims=True); dP = ((A[1] - A[0])[co][e] * w[..., None]).sum(1); dN = ((N[1] - N[0])[co][e] * w[..., None]).sum(1); g = np.linalg.norm(dP, axis=1) > 2e-4; ra = (i, n, ix[g], dP[g], dN[g], d[:, 0].max())
+        n = m['nv']; Q = np.frombuffer(raw, np.uint16, n * 3, o + m['P']).reshape(-1, 3) / 65535 * m['sc'] + m['lo']; J = np.frombuffer(raw, np.uint8, n * 4, o + m['J']).reshape(-1, 4); W = np.frombuffer(raw, np.uint8, n * 4, o + m['W']).reshape(-1, 4); gop = []
+        for xg, dau in (('wR', 1), ('wL', -1)):   # tay trái: soi gương tay phải
+            tay = (W * (J == IX[xg])).sum(1) > 60
+            if tay.sum() < 100: continue
+            g3 = np.array([dau, 1, 1]); co = np.flatnonzero(he['banL'][:13380] > .2); ix = np.flatnonzero(tay); d, e = cKDTree(A[0][co] * g3).query(Q[ix], k=3); w = 1 / (d + 1e-5) ** 2; w /= w.sum(1, keepdims=True)
+            dP = ((A[1] - A[0])[co][e] * w[..., None]).sum(1) * g3; dN = ((N[1] - N[0])[co][e] * w[..., None]).sum(1) * g3; g = np.linalg.norm(dP, axis=1) > 2e-4; gop.append((ix[g], dP[g], dN[g], d[:, 0].max())); print('  ', xg, int(g.sum()), 'đỉnh, sai', round(d[:, 0].max() * 1000, 2), 'mm', 'x', Q[ix][:, 0].min().round(2), Q[ix][:, 0].max().round(2))
+        if gop: ra = (i, n, *[np.concatenate([q[j] for q in gop]) for j in range(3)], max(q[3] for q in gop))
     i, n, ix, dP, dN, sai = ra; sP = float(np.abs(dP).max()); print(id, 'đỉnh', len(ix), 'sai', round(sai * 1000, 2), 'mm', 'dời', round(sP * 1000), 'mm', 'c', np.round(C - H['xuong']['wR'], 3), 's', np.round(s, 2), 'p', np.round(p, 2))
     return dict(mon=i, n=len(ix), sP=round(sP, 6), c=[round(float(v), 5) for v in C - H['xuong']['wR']], s=[round(float(v), 4) for v in s], p=[round(float(v), 4) for v in p], f=[round(float(v), 4) for v in f]), ix.astype(np.uint16), np.round(dP / sP * 32767).astype(np.int16), np.round(np.clip(dN / 2, -1, 1) * 127).astype(np.int8)
 hd, buf = {}, bytearray()

@@ -1,5 +1,5 @@
 // Âm thanh quê: mọi tiếng động đều tổng hợp bằng toán, chỉ lồng tiếng là tệp mp3
-import {VOICES} from './voices.js';import {LINES} from './lines.js';import {clamp,lerp,rng} from './util.js';
+import {VOICES} from './voices.js';import {LINES} from './lines.js';import {clamp,lerp,rng,tep} from './util.js';
 const SR=24000,TAU=Math.PI*2;
 const syn=(d,f)=>{const n=Math.floor(d*SR),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=f(i/SR,i);return o};
 const nz=()=>Math.random()*2-1;
@@ -74,7 +74,7 @@ export class Audio{
   ambience(o,sec=2){if(!this.ctx)return;for(const k of['ve','de','ech','gio','mua','song','lu','may','dam','lua','rung']){const v=o[k]||0;let l=this.loops[k];if(!l&&v>0){l=this.loops[k]=this.play(k,{vol:0,loop:true,rev:0,bus:this.amb,rate:1})}if(l)l.g.gain.setTargetAtTime(v,this.ctx.currentTime,sec/3)}this.ambNow=o}
   ambAdd(o,sec=1){this.ambience({...this.ambNow,...o},sec)}
   // ---- giọng nói
-  async load(g){if(this.vb[g])return this.vb[g];return this.vb[g]=fetch(`voice/${g}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.ctx.decodeAudioData(b)).catch(()=>null)}
+  async load(g){if(this.vb[g])return this.vb[g];return this.vb[g]=fetch(tep(`voice/${g}.mp3`)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.ctx.decodeAudioData(b)).catch(()=>null)}
   dur(id){const v=VOICES[id];return v?v[2]:1.2+LINES[id][1].length*.062}
   async say(id,{x,y,z,vol=1}={}){const v=VOICES[id];if(!v||!this.ctx)return{dur:this.dur(id),stop(){}};const b=await this.load(v[0]);if(!b)return{dur:this.dur(id),stop(){}};this.cur?.stop();const C=this.ctx,s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);let o=g;if(x!==undefined){const p=C.createPanner();p.panningModel='equalpower';p.refDistance=7;p.rolloffFactor=.8;if(p.positionX){p.positionX.value=x;p.positionY.value=y??1.4;p.positionZ.value=z}else p.setPosition(x,y??1.4,z);g.connect(p);o=p}
     o.connect(this.voice);const w=LINES[id][0],rv={babi:.55,co:.8,loa:.5,co45:.3,ba45:.25}[w]??.08;const r=C.createGain();r.gain.value=rv;o.connect(r);r.connect(this.vrev);s.start(0,v[1],v[2]+.1);this.duck.gain.setTargetAtTime(.5,C.currentTime,.12);const end=()=>{if(this.cur===h){this.cur=null;this.duck.gain.setTargetAtTime(1,C.currentTime,.4)}};s.onended=end;const t0=C.currentTime+(C.outputLatency||C.baseLatency||0),h={dur:v[2],now:()=>C.currentTime-t0,stop:()=>{try{s.stop()}catch{}end()}};this.cur=h;return h}

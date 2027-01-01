@@ -8,4 +8,6 @@ export const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 export const angLerp=(a,b,t)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*t};
 export const wait=s=>new Promise(r=>setTimeout(r,s*1000));
 // Lưới dựng sẵn: .bin là gốc; trang nào không phục vụ tệp nhị phân thì dùng bản .json (tools/goi_web.py)
-export async function napLuoi(p){if(!globalThis.LUOI_CHU){const q=await fetch(p+'.bin');if(!q.ok)throw 0;return q.arrayBuffer()}const j=await(await fetch(p+'.json')).json(),t=atob(j.b64),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer}
+// Chỗ lấy tệp: bản một tệp (TEP) lấy từ trong trang; điện thoại (NHE) lấy bộ ảnh nhẹ ở nhe/
+export const tep=p=>globalThis.TEP?TEP(p):globalThis.NHE&&/\.(webp|jpg|png)$/.test(p)?'nhe/'+p:p;
+export async function napLuoi(p){if(!globalThis.LUOI_CHU){const q=await fetch(tep(p+'.bin'));if(!q.ok)throw 0;return q.arrayBuffer()}const j=await(await fetch(tep(p+'.json'))).json(),t=atob(j.b64),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer}

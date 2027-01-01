@@ -1,5 +1,5 @@
 // Nhân vật: người, ông Ba Bị, trâu, gà, chó... dựng bằng khối, cử động bằng tay
-import {aoToi,quaiBen,gayTre,quaiVai} from './aotoi.js';import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {napVat,coVat,dungVat} from './vat.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';
+import {aoToi,quaiBen,gayTre,quaiVai} from './aotoi.js';import * as THREE from '../vendor/three.module.js';import {canvasTex,ASSETS} from './textures.js';import {clamp,lerp,angLerp,smooth} from './util.js';import {person as dung,nonMe} from './people.js';import {hinhMieng} from './khauhinh.js';import {napVat,coVat,dungVat} from './vat.js';import {coNguoi,dungNguoi,doiMat,camDuoc,camDen} from './nguoi.js';import {diBo,datChan,chongGay} from './dibo.js';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),cache={};const M=c=>cache[c]??=mat(c);
 const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,typeof m==='number'?M(m):m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
 // chi tròn hai đầu; đầu người thon cằm
@@ -10,9 +10,9 @@ const cap=(r0,r1,h,n=8)=>{const g=new THREE.CylinderGeometry(r1,r0,h,n,1);g.tran
 export function person(o={}){const{G,J}=(coNguoi(o.id)&&dungNguoi(o.id,o))||dung(o),A=new Actor(G,J,o);A.faces=J.faces;if(o.bent)A.bent=o.bent;return A}
 const QI=new THREE.Quaternion(),QA=new THREE.Quaternion(),QB=new THREE.Quaternion(),VA=new THREE.Vector3(),VB=new THREE.Vector3(),VC=new THREE.Vector3(),MA=new THREE.Matrix4();
 export class Actor{
-  constructor(G,J,o){this.g=G;this.J=J;this.o=o;this.pose=o.pose||'idle';this.ph=Math.random()*6;this.sp=0;this.path=null;this.talk=0;this.bent=0;this.yaw=0;this.a={};this.vis=true}
+  constructor(G,J,o){this.g=G;this.J=J;this.o=o;this.pose=o.pose||'idle';this.ph=Math.random()*6;this.sp=this.vt=0;this.path=null;this.talk=0;this.bent=0;this.yaw=0;this.a={};this.vis=true}
   get p(){return this.g.position}
-  at(x,z,ry=0,y){this.g.position.set(x,y??(this.w?this.w.ground(x,z):0),z);this.yaw=this.g.rotation.y=ry;this.fy=y;this.path=null;this.sp=0;this.want=undefined;this.g.rotation.order='YXZ';this.g.rotation.x=this.g.rotation.z=0;return this}
+  at(x,z,ry=0,y){this.g.position.set(x,y??(this.w?this.w.ground(x,z):0),z);this.yaw=this.g.rotation.y=ry;this.fy=y;this.path=null;this.sp=this.vt=0;if(this.db&&!this.fake)this.db.w=0;this.want=undefined;this.g.rotation.order='YXZ';this.g.rotation.x=this.g.rotation.z=0;return this}
   face(x,z){this.want=Math.atan2(x-this.p.x,z-this.p.z);return this}
   walk(pts,speed=1.4,run=false){this.path=pts.map(p=>[...p]);this.spd=speed;this.run=run;this.fy=undefined;return new Promise(r=>this.done=r)}
   stop(){this.path=null;this.sp=0;this.done?.();this.done=null}
@@ -31,24 +31,27 @@ export class Actor{
   show(v){this.g.visible=this.vis=v;return this}
   headPos(o=0){const v=new THREE.Vector3();if(this.J.dau){this.J.dau.getWorldPosition(v);v.y+=o;return v}this.J.head?this.J.head.getWorldPosition(v):v.copy(this.p);v.y+=.12+o;return v}
   update(dt,t){if(!this.g.visible)return;const J=this.J;this.T=(this.T||0)+dt;const cD=this.den&&this.T-this.den.userData.t<.25,cQ=this.que&&this.T-this.que.userData.t<.25;if(this.den)this.den.visible=!!cD;if(this.que)this.que.visible=!!cQ;
-    if(this.path){const q=this.path[0],dx=q[0]-this.p.x,dz=q[1]-this.p.z,d=Math.hypot(dx,dz);if(d<Math.max(.12,this.spd*dt)){this.path.shift();if(!this.path.length){this.path=null;this.sp=0;const f=this.done;this.done=null;f?.()}}else{const s=Math.min(d,this.spd*dt);this.p.x+=dx/d*s;this.p.z+=dz/d*s;this.want=Math.atan2(dx,dz);this.sp=this.spd}}
+    if(this.path){const q=this.path[0],dx=q[0]-this.p.x,dz=q[1]-this.p.z,d=Math.hypot(dx,dz),ng=J.moi&&J.lL,dich=ng?Math.min(this.spd,this.path.length>1?99:.35+Math.sqrt(5*d)):this.spd;const vt=this.vt=ng?this.vt+clamp(dich-this.vt,-9*dt,(this.run?7:4.5)*dt):this.spd;if(d<Math.max(.12,vt*dt)){this.path.shift();if(!this.path.length){this.path=null;this.sp=0;const f=this.done;this.done=null;f?.()}}else{const s=Math.min(d,vt*dt);this.p.x+=dx/d*s;this.p.z+=dz/d*s;this.want=Math.atan2(dx,dz);this.sp=this.spd}}
+    else this.vt=0;
     if(this.w&&this.fy===undefined){const y=this.w.ground(this.p.x,this.p.z);this.p.y=lerp(this.p.y,y,clamp(dt*10))}
-    if(this.want!==undefined){this.yaw=angLerp(this.yaw,this.want,clamp(dt*7));this.g.rotation.y=this.yaw}
+    this.lech=0;if(this.want!==undefined){this.lech=angLerp(0,this.want-this.yaw,1);this.yaw=angLerp(this.yaw,this.want,clamp(dt*(J.moi&&!this.path?5:7)));this.g.rotation.y=this.yaw}
     if(!J.lL)return this.extra?.(dt,t);
-    const mv=this.path?1:(this.fake||0),kk=J.moi?J.k:this.g.scale.y;this.ph+=dt*(this.path?this.spd:this.fake||0)*2.9/kk;const s=Math.sin(this.ph),c=Math.cos(this.ph),amp=mv?clamp(.35+(this.path?this.spd:1.4)/kk*.16,0,.95):0;
+    const B=J.moi?diBo(this,dt):null,mv=B?+B.di:this.path?1:(this.fake||0),kk=J.moi?J.k:this.g.scale.y;if(!B)this.ph+=dt*(this.path?this.spd:this.fake||0)*2.9/kk;const s=Math.sin(this.ph),c=Math.cos(this.ph),amp=mv?clamp(.35+(this.path?this.spd:1.4)/kk*.16,0,.95):0;
     const T={hip:0,hy:.82,tor:this.bent,hx:-this.bent*.7,aL:0,aR:0,eL:-.12,eR:-.12,lL:0,lR:0,kL:0,kR:0,zL:-.08,zR:.08,hz:0,zE:0};
-    if(mv){T.lL=s*amp;T.lR=-s*amp;T.kL=Math.max(0,-c)*amp*1.5;T.kR=Math.max(0,c)*amp*1.5;T.aL=-s*amp*.8;T.aR=s*amp*.8;T.hy=.82+Math.abs(c)*.025-.02;if(this.run){T.eL=T.eR=-1.5;T.tor+=.18}}
+    if(B&&mv){T.aL=B.aL;T.aR=B.aR;T.eL=B.eL;T.eR=B.eR;T.zL=B.zL;T.zR=B.zR;T.tor+=B.tx;T.hx-=B.tx*.75}
+    else if(mv){T.lL=s*amp;T.lR=-s*amp;T.kL=Math.max(0,-c)*amp*1.5;T.kR=Math.max(0,c)*amp*1.5;T.aL=-s*amp*.8;T.aR=s*amp*.8;T.hy=.82+Math.abs(c)*.025-.02;if(this.run){T.eL=T.eR=-1.5;T.tor+=.18}}
     else{const b=Math.sin(t*1.6+this.ph)*.012;T.tor+=b;switch(this.pose){case'sit':T.hy=.34;T.lL=T.lR=-1.45;T.kL=T.kR=1.5;if(J.moi){const[d,o,c]=J.dai,l=-Math.acos(clamp((J.hipY*.415-c-o)/d,-.75,.4));T.lL=T.lR=l;T.kL=T.kR=-l+.06}T.aL=T.aR=-.55;T.eL=T.eR=-.7;break;case'squat':T.hy=.38;T.lL=T.lR=-1.9;T.kL=T.kR=2.3;T.tor+=.35;T.aL=T.aR=-1.0;T.eL=T.eR=-.5;break;case'cover':T.aL=T.aR=-2.1;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35;T.hx=.25;T.tor+=.1;break;case'point':T.aR=-1.5;T.eR=0;break;case'wave':T.aR=-2.7;T.zR=.3+Math.sin(t*9)*.35;break;case'lie':break;case'hug':T.aL=T.aR=-1.2;T.eL=T.eR=-.8;T.zL=.3;T.zR=-.3;break;case'carry':T.aL=T.aR=-.9;T.eL=T.eR=-.9;break;case'cry':T.aL=T.aR=-1.9;T.eL=T.eR=-1.9;T.hx=.4+Math.sin(t*11)*.03;break;case'torch':T.aR=-1.5;T.eR=-1.0;break;case'fold':T.aL=T.aR=-.6;T.eL=T.eR=-1.7;T.zL=.35;T.zR=-.35}}
     if(J.moi&&!mv&&/cry|cover|hug|fold|carry|sit|squat/.test(this.pose)){const q={cry:.55,cover:.18,fold:.12,sit:.22,squat:.12}[this.pose]||.12;T.zL+=q;T.zR-=q;T.zE={cry:.42,cover:.3,hug:.25,fold:.3,sit:.2}[this.pose]||0;if(this.pose==='cry'){T.eL=T.eR=-1.6}}if(this.pose==='torch'||cQ){T.aR=-1.4;T.eR=-1.1;if(J.moi){T.aR=J.nam?-.80:-1.0;T.eR=J.nam?-1.38:-1.3;T.zR=.42}}if(cD&&!/sit|squat/.test(this.pose)){if(J.nam){T.aR=-.42;T.eR=-.68;T.zR=.12}else{T.aR=-.42;T.eR=-.62;T.zR=.05}}if(this.pose==='carry'){T.aL=T.aR=-.9;T.eL=T.eR=-.9}
     if(J.mU||J.moi)this.mieng(dt,t);
     if(this.talk>0){this.talk-=dt;T.hx+=Math.sin(t*7.3)*.05;T.hz=Math.sin(t*3.1)*.05;if(this.pose==='idle'&&!mv){T.aR+=-.35+Math.sin(t*2.7)*.25;T.eR+=-.7+Math.sin(t*3.9)*.3}}
     const k=clamp(dt*(mv?16:7)),a=this.a;for(const q in T)a[q]=a[q]===undefined?T[q]:lerp(a[q],T[q],k);
-    const N=J.moi,zo=N?.09:0;J.hip.position.y=N?a.hy/.82*J.hipY:a.hy;J.tor.rotation.x=a.tor;J.head.rotation.x=a.hx;J.head.rotation.z=a.hz;J.aL.rotation.set(a.aL,0,a.zL+zo);J.aR.rotation.set(a.aR,0,a.zR-zo);J.eL.rotation.x=a.eL;J.eR.rotation.x=a.eR;J.eL.rotation.z=a.zE;J.eR.rotation.z=-a.zE;J.lL.rotation.x=a.lL;J.lR.rotation.x=a.lR;J.kL.rotation.x=a.kL;J.kR.rotation.x=a.kR;if(N){const f=mv?.72:this.pose==='lie'?0:1;J.fL.rotation.x=this.pose==='lie'?.35:clamp(-(a.lL+a.kL)*f,-.75,.6);J.fR.rotation.x=this.pose==='lie'?.35:clamp(-(a.lR+a.kR)*f,-.75,.6);if(this.pose!=='sit'&&this.pose!=='lie'){const[d,o,c]=J.dai,ch=(l,k,g)=>{const q=l+k+g;return d*Math.cos(l)+o*Math.cos(l+k)+c*Math.cos(q)+Math.abs(Math.sin(q))*(q>0?.13:.05)*J.k};J.hip.position.y=Math.max(ch(a.lL,a.kL,J.fL.rotation.x),ch(a.lR,a.kR,J.fR.rotation.x))}}
-    if(this.look){const d=angLerp(0,Math.atan2(this.look.x-this.p.x,this.look.z-this.p.z)-this.yaw,1);J.head.rotation.y=lerp(J.head.rotation.y,clamp(d,-1.1,1.1),clamp(dt*5))}else J.head.rotation.y=lerp(J.head.rotation.y,0,clamp(dt*4));
+    const N=J.moi,zo=N?.09:0;J.hip.position.y=N?a.hy/.82*J.hipY:a.hy;J.tor.rotation.set(a.tor,0,0);J.head.rotation.x=a.hx;J.head.rotation.z=a.hz;J.aL.rotation.set(a.aL,0,a.zL+zo);J.aR.rotation.set(a.aR,0,a.zR-zo);J.eL.rotation.x=a.eL;J.eR.rotation.x=a.eR;J.eL.rotation.z=a.zE;J.eR.rotation.z=-a.zE;J.lL.rotation.set(a.lL,0,0);J.lR.rotation.set(a.lR,0,0);J.kL.rotation.x=a.kL;J.kR.rotation.x=a.kR;if(N){const f=this.pose==='lie'?0:1;J.fL.rotation.set(this.pose==='lie'?.35:clamp(-(a.lL+a.kL)*f,-.75,.6),0,0);J.fR.rotation.set(this.pose==='lie'?.35:clamp(-(a.lR+a.kR)*f,-.75,.6),0,0);if(this.pose!=='sit'&&this.pose!=='lie'){const[d,o,c]=J.dai,ch=(l,k,g)=>{const q=l+k+g;return d*Math.cos(l)+o*Math.cos(l+k)+c*Math.cos(q)+Math.abs(Math.sin(q))*(q>0?.13:.05)*J.k};J.hip.position.y=Math.max(ch(a.lL,a.kL,J.fL.rotation.x),ch(a.lR,a.kR,J.fR.rotation.x))}}
+    if(B){const h=J.hip;if(B.w){datChan(this,h.position.y,dt);J.tor.rotation.y=B.ty;J.tor.rotation.z=B.tz;J.head.rotation.z+=B.dz;if(mv&&J.wL)J.wL.rotation.x=B.co}else if(this.dd){h.position.x=0;h.rotation.set(0,0,0);if(J.wL)J.wL.rotation.x=0}this.dd=B.w}
+    {let d=0;if(this.look)d=clamp(angLerp(0,Math.atan2(this.look.x-this.p.x,this.look.z-this.p.z)-this.yaw,1),-1.1,1.1);this.nhinY=lerp(this.nhinY||0,d,clamp(dt*(this.look?5:4)));J.head.rotation.y=this.nhinY+(B&&B.w?B.dy:0)}
     if(cD){if(!J.nam)this.den.rotation.x=-(a.aR+a.eR+a.tor);this.den.children[0].rotation.x=Math.sin(this.ph)*.08*(mv?1:.2)}
-    this.extra?.(dt,t);if(J.nam)this.namTay(dt,cD,cQ)}
+    this.chong=0;this.extra?.(dt,t);if(J.nam)this.namTay(dt,cD,cQ)}
   // nắm tay: ngón co lại, cổ tay bẻ cho cán đuốc đứng, quai đèn nằm ngang, đèn luôn treo thẳng
-  namTay(dt,cD,cQ){const J=this.J,u=J.U.uNam;u.value=lerp(u.value,cD||cQ||this.stick?1:0,clamp(dt*14));const w=J.wR;if(!cD&&!cQ){if(w.quaternion.w<1)w.quaternion.slerp(QI,clamp(dt*8));return}
+  namTay(dt,cD,cQ){const J=this.J,u=J.U.uNam,B=this.db,hoE=B?B.w*lerp(.30,.66,B.r):0,tha=/cry|cover/.test(this.pose)?0:.20;u.value.x=lerp(u.value.x,cD||cQ||this.stick?1:Math.max(hoE,tha),clamp(dt*14));u.value.y=lerp(u.value.y,Math.max(hoE,tha),clamp(dt*8));const w=J.wR;if(!cD&&!cQ){if(!this.chong&&w.quaternion.w<1)w.quaternion.slerp(QI,clamp(dt*8));return}
     J.eR.updateWorldMatrix(true,false);J.eR.getWorldQuaternion(QA);VA.copy(J.nam.s).applyQuaternion(QA);if(cQ)VA.set(Math.sin(this.yaw)*.16,1,Math.cos(this.yaw)*.16);else VA.y*=.25;VA.normalize();VB.copy(VA).applyQuaternion(QB.copy(QA).invert());QB.setFromUnitVectors(J.nam.s,VB);const g=2*Math.acos(clamp(QB.w,-1,1));if(g>.72)QB.slerpQuaternions(QI,QB.clone(),.72/g);w.quaternion.slerp(QB,clamp(dt*14));
     if(cD){QA.multiply(w.quaternion);VA.copy(J.nam.s).applyQuaternion(QA);VA.y=0;VA.normalize();MA.makeBasis(VA,VB.set(0,1,0),VC.crossVectors(VA,VB));this.den.quaternion.copy(QA.invert()).multiply(QB.setFromRotationMatrix(MA))}}
 }
@@ -68,7 +71,8 @@ export function baBi(mats,young=false){const A=person({id:young?'ba45':'babi',ma
   const st=gayTre(1.80).mesh(vlGoc);st.children.length?st.children.forEach(o=>o.position.y-=.13):0;(J.namG||J.tayR||J.eR).add(st);st.position.set(0,J.moi?0:-.27,J.moi?0:.04);if(J.namG)st.scale.setScalar(J.k);A.stick=st;
   A.glow=young?0:1;A.nEyes=12;A.eyeCol=new THREE.Color(1.6,1.15,.5);
   A.extra=(dt,t)=>{for(let i=0;i<12;i++){const c=i>>1,bl=Math.sin(t*.9+c*2.3)>.985||Math.sin(t*1.7+c*5.1)>.992?0:1;const on=i<A.nEyes?A.glow*bl:0;A.eyes[i].material.color.copy(A.eyeCol).multiplyScalar(on*(.75+.25*Math.sin(t*2+c)));A.eyes[i].scale.y=bl?1:.1;A.eyes[i].visible=i<A.nEyes&&(A.glow>0)}
-    J.aR.rotation.x=-.75+Math.sin(A.ph)*.22*(A.path||A.fake?1:0);J.eR.rotation.x=-.55;st.rotation.x=1.3-A.bent;if(A.pointing){J.aR.rotation.x=-1.6;J.eR.rotation.x=0}};
+    if(J.namG&&st.visible&&!A.pointing&&A.pose==='idle'){chongGay(A,st,1.032);A.chong=1;return}
+    J.aR.rotation.x=-.75+Math.sin(A.ph)*.22*(A.path||A.fake?1:0);J.eR.rotation.x=-.55;st.rotation.set(1.3-A.bent,0,0);if(A.pointing){J.aR.rotation.x=-1.6;J.eR.rotation.x=0}};
   return A}
 // ---------- trâu
 export function trau(){if(!coVat('trau'))return trauCu();const{G,J}=dungVat('trau',{bong:20,sang:0x24221f,mau:0x9a9590}),mo=mesh(new THREE.CylinderGeometry(.075,.085,.15,14),0x8a6a3a,0,-.40,.14);J.co.add(mo);

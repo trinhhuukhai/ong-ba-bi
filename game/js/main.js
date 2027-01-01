@@ -1,6 +1,6 @@
 // Khởi động, màn chính, lưu tiến trình, nối các ngày với nhau
 import {Game,Cancel} from './game.js';import {UI} from './ui.js';import {wait} from './util.js';import {LINES} from './lines.js';import {scene,stand,hide,denNha,BH} from './kit.js';
-import {ngay1,ngay2,ngay3,ngay4} from './ngay1_4.js';import {ngay5,ngay6,ngay7,moDau,viThanh,hen,ketA} from './ngay5_7.js';
+import {laCham,bat,vaoChoi} from './cham.js';import {ngay1,ngay2,ngay3,ngay4} from './ngay1_4.js';import {ngay5,ngay6,ngay7,moDau,viThanh,hen,ketA} from './ngay5_7.js';
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
 export const NGAY=[
   {n:9,thu:'Thứ Tư',al:'mùng Chín',ten:'Về quê',q:'Đi đâu mà vội mà vàng, mà vấp phải đá mà quàng phải dây.',run:ngay1},
@@ -10,11 +10,11 @@ export const NGAY=[
   {n:13,mat:6,thu:'Chủ Nhật',al:'ngày Mười ba',ten:'Hàng giấy đỏ',q:'Một miếng khi đói bằng một gói khi no.',run:ngay5},
   {n:14,mat:6,thu:'Thứ Hai',al:'ngày Mười bốn',ten:'Chín cái quai',q:'Lời hứa như đinh đóng cột.',run:ngay6},
   {n:15,mat:10,thu:'Thứ Ba',al:'ngày Rằm',ten:'Rằm tháng Bảy',q:'Trăng rằm soi tỏ đường về.',run:ngay7}];
-const KEY='babi.v2',D={mo:1,bat:[],bi:[],ket:{},o:{master:.9,voice:1,music:.7,sfx:1,sens:1,q:1,het:false}};
+const KEY='babi.v2',D={mo:1,bat:[],bi:[],ket:{},o:{master:.9,voice:1,music:.7,sfx:1,sens:1,q:laCham()?0:1,het:false}};
 let S=structuredClone(D);try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s,o:{...D.o,...s.o},ket:{...s.ket}}}catch{}
 const luu=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const ui=new UI(),G=window.G=new Game($('#cv'),ui,{q:+(Q.get('q')??S.o.q)}),nut=(t,f,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=cls;b.onclick=()=>{G.snd.ctx&&G.snd.play('nhat',{vol:.3,rev:0});f()};return b};
-G.auto=Q.has('auto');G.marbles=new Set(S.bi);G.sens=S.o.sens;G.save=()=>{S.bi=[...G.marbles];luu()};let luot=0,dang=0,vuaB=0,henSau=0,chao=0;const xong=()=>S.ket.A||S.ket.C||S.ket.D;
+if(laCham())bat(G);G.auto=Q.has('auto');G.marbles=new Set(S.bi);G.sens=S.o.sens;G.save=()=>{S.bi=[...G.marbles];luu()};let luot=0,dang=0,vuaB=0,henSau=0,chao=0;const xong=()=>S.ket.A||S.ket.C||S.ket.D;
 const sheet=(id,v)=>{$(id).hidden=!v};
 const quen=()=>{for(const i of['#title','#days','#opt','#pause','#cal','#cred'])sheet(i,false);$('#cred').innerHTML='';document.getElementById('sat')?.remove()};
 // ---------- màn chính
@@ -35,7 +35,7 @@ const vec=(x,y,z)=>{const v=G.cam.position.clone();return v.set(x,y,z)};
 function chonNgay(){const e=$('#days');e.innerHTML='<h2>Tháng Bảy, năm Kỷ Tỵ</h2><div class="grid"></div><p></p><div class="row"></div>';NGAY.forEach((d,i)=>{const b=nut('',()=>choi(i+1));b.innerHTML=`<em>${d.n}</em><span></span>`;b.lastChild.textContent=d.ten;b.disabled=!(i+1<=S.mo||S.o.het);e.querySelector('.grid').append(b)});const k=Object.keys(S.ket).length;e.querySelector('p').textContent=`Bi ve đã nhặt: ${S.bi.length}/12. Đoạn kết đã xem: ${k}/4.`;e.querySelector('.row').append(nut('Quay lại',()=>sheet('#days',false)))}
 function caiDat(xong){const e=$('#opt'),o=S.o;e.innerHTML='<h2>Cài đặt</h2><div class="set"></div><p></p><div class="row"></div>';const s=e.querySelector('.set');const dong=(t,el,id)=>{const l=document.createElement('label');l.textContent=t;l.htmlFor=el.id=id;s.append(l,el)};
   for(const[k,t]of[['master','Âm lượng chung'],['voice','Giọng nói'],['music','Nhạc'],['sfx','Tiếng động']]){const i=document.createElement('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=o[k];i.oninput=()=>{o[k]=+i.value;G.snd.setVol(k,o[k]);luu()};dong(t,i,'v_'+k)}
-  const i=document.createElement('input');i.type='range';i.min=.3;i.max=2.5;i.step=.1;i.value=o.sens;i.oninput=()=>{G.sens=o.sens=+i.value;luu()};dong('Độ nhạy chuột',i,'v_sens');
+  const i=document.createElement('input');i.type='range';i.min=.3;i.max=2.5;i.step=.1;i.value=o.sens;i.oninput=()=>{G.sens=o.sens=+i.value;luu()};dong(G.cham?'Độ nhạy khi vuốt':'Độ nhạy chuột',i,'v_sens');
   const q=document.createElement('select');q.innerHTML='<option value="0">Nhẹ, cho máy yếu</option><option value="1">Vừa</option><option value="2">Đẹp nhất</option>';q.value=o.q;q.onchange=()=>{o.q=+q.value;luu();e.querySelector('p').textContent='Đổi hình ảnh có tác dụng ở lần mở game sau.'};dong('Hình ảnh',q,'v_q');
   const c=document.createElement('input');c.type='checkbox';c.checked=o.het;c.onchange=()=>{o.het=c.checked;luu()};c.style.justifySelf='start';dong('Mở khoá mọi ngày',c,'v_het');
   e.querySelector('.row').append(nut('Xong',()=>{sheet('#opt',false);xong()}));sheet('#opt',true)}
@@ -54,4 +54,4 @@ window.BB={giuHua,hen,ketA,choi,menu,S,moDau,viThanh,gioiThieu,NGAY};
 // ---------- nạp
 const lt=$('#lt'),bar=$('.bar i');let k=0;
 document.fonts.load('700 40px "Old Standard TT"','ẨM HÀ').then(()=>document.fonts.load('20px "Patrick Hand"')).finally(()=>G.load(t=>{lt.textContent=t;bar.style.width=(++k/10*100)+'%'})).then(()=>{G.mood.onFlash=()=>{G.snd.play('sam',{vol:.35+Math.random()*.45,delay:.3+Math.random()*1.6,rate:.8+Math.random()*.35})};lt.textContent='Làng đã dựng xong';const b=$('#enter');b.hidden=false;b.focus();window.READY=1;if(Q.has('test')){$('#load').hidden=true;return}
-  b.onclick=async()=>{b.hidden=true;lt.textContent='Lên dây đàn bầu';bar.style.width='0%';try{await G.snd.init(v=>{bar.style.width=v*100+'%'});for(const q of['master','voice','music','sfx'])G.snd.setVol(q,S.o[q])}catch(e){console.warn('Không có tiếng',e)}menu();const L=$('#load');L.style.opacity=0;setTimeout(()=>L.hidden=true,900)}}).catch(e=>{console.error(e.stack||e);window.ERR=String(e.stack||e);lt.textContent='Không dựng được làng. Máy hoặc trình duyệt này chưa bật WebGL 2.'});
+  b.onclick=async()=>{if(G.cham)vaoChoi();b.hidden=true;lt.textContent='Lên dây đàn bầu';bar.style.width='0%';try{await G.snd.init(v=>{bar.style.width=v*100+'%'});for(const q of['master','voice','music','sfx'])G.snd.setVol(q,S.o[q])}catch(e){console.warn('Không có tiếng',e)}menu();const L=$('#load');L.style.opacity=0;setTimeout(()=>L.hidden=true,900)}}).catch(e=>{console.error(e.stack||e);window.ERR=String(e.stack||e);lt.textContent='Không dựng được làng. Máy hoặc trình duyệt này chưa bật WebGL 2.'});

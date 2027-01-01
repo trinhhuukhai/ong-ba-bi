@@ -1,8 +1,8 @@
 // con vật có xương, dựng bằng tools/vat (trâu, gà, chó)
 import * as THREE from '../vendor/three.module.js';
-import {clamp,lerp,napLuoi} from './util.js';
+import {clamp,lerp,napLuoi,tep} from './util.js';
 const K={},T=new THREE.TextureLoader();
-const anh=(u,mau)=>new Promise(r=>T.load(u,t=>{t.flipY=false;t.anisotropy=8;if(mau)t.colorSpace=THREE.SRGBColorSpace;r(t)},undefined,()=>r(null)));
+const anh=(u,mau)=>new Promise(r=>T.load(tep(u),t=>{t.flipY=false;t.anisotropy=8;if(mau)t.colorSpace=THREE.SRGBColorSpace;r(t)},undefined,()=>r(null)));
 export async function napVat(ids){await Promise.all(ids.map(async id=>{try{const b=await napLuoi(`vat/${id}`),d=new DataView(b);if(d.getUint32(0,true)!==0x31544156)return;const L=d.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,L)));let o=8+L;const f=(k,C,s)=>{const a=new C(b.slice(o,o+h.n*k*s));o+=h.n*k*s;return a},g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(f(3,Float32Array,4),3));g.setAttribute('normal',new THREE.BufferAttribute(f(3,Float32Array,4),3));g.setAttribute('uv',new THREE.BufferAttribute(f(2,Float32Array,4),2));g.setAttribute('skinIndex',new THREE.BufferAttribute(f(4,Uint8Array,1),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(f(4,Uint8Array,1),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o,o+h.t*6)),1));
   const[m,n]=await Promise.all([anh(`vat/${id}.webp`,1),anh(`vat/${id}_n.webp`)]);K[id]={h,g,m,n}}catch(e){}}))}
