@@ -60,7 +60,7 @@ if XEM:
     for i,t in enumerate(XEM):o.paste(Image.fromarray(khung(round(t*FPS))).resize((960,540)),(960*(i%2),540*(i//2)))
     o.save(RA,quality=90);raise SystemExit
 N=int(DAI*FPS);a,b=int(os.environ.get('TU',0)),int(os.environ.get('DEN',N))
-c=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','-']+(['-i',AM,'-af',f'loudnorm=I=-15:TP=-1.2:LRA=14,aresample=48000','-c:a','aac','-b:a','256k','-t',str(DAI)]if AM!='-'else[])+['-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','slow','-crf',os.environ.get('CRF','19'),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48','-movflags','+faststart',RA]
+c=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','-']+(['-i',AM,'-af','volume=1.4dB,alimiter=limit=0.88:attack=3:release=80:level=0','-c:a','aac','-b:a','256k','-t',str(DAI)]if AM!='-'else[])+['-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','slow','-crf',os.environ.get('CRF','19'),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48','-movflags','+faststart',RA]
 p=subprocess.Popen(c,stdin=subprocess.PIPE)
 for n in range(a,b):p.stdin.write(khung(n).tobytes())
 p.stdin.close();sys.exit(p.wait())
