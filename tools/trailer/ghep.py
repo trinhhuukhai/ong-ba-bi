@@ -2,7 +2,7 @@
 import sys,os,re,json,subprocess,functools,numpy as np
 from PIL import Image,ImageFilter
 D=os.path.dirname(os.path.abspath(__file__));CA,CH,AM,RA=sys.argv[1:5];XEM=[float(x) for x in sys.argv[5].split(',')]if len(sys.argv)>5 else None
-FPS=24;DAI=113.5;BIA=os.environ.get('BIA',D+'/../../game/assets/art/bia.jpg')
+FPS=24;DAI=113.5;SO={};BIA=os.environ.get('BIA',D+'/../../game/assets/art/bia.jpg')
 S=[(m,float(a),float(b))for m,a,b in re.findall(r"canh\('(\w+)',([\d.]+),([\d.]+)",open(D+'/canh.js',encoding='utf-8').read())]
 VAO={'bong':1.1,'lang':.5,'dem1':.25,'goi':.12,'bai':.35,'bunhin':.25,'chum':.9,'cuaso':.6};RA_={'vang':.5,'dep':.0}
 L=json.load(open(D+'/loi.json',encoding='utf-8'));V=json.loads(re.search(r'VOICES=(\{.*?\});?\s*$',open(os.environ.get('GAME',D+'/../../game')+'/js/voices.js',encoding='utf-8').read(),re.S|re.M).group(1))
@@ -35,7 +35,7 @@ def khung(n):
     t=n/FPS;F=np.zeros((1080,1920,3),np.float32)
     for m,a,b in S:
         if a-1e-6<=t<b-1e-6:
-            i=int(round((t-a)*FPS));p=f'{CA}/{m}/{i:04d}.jpg'
+            i=int(round((t-a)*FPS));so=SO.setdefault(m,len([f for f in os.listdir(f'{CA}/{m}')if f.endswith('.jpg')]));assert i<so+2,(m,i,so);p=f'{CA}/{m}/{min(i,so-1):04d}.jpg'
             if not os.path.exists(p):
                 if XEM is None:raise SystemExit('thiếu '+p)
                 j=sorted(os.listdir(f'{CA}/{m}'))if os.path.isdir(f'{CA}/{m}')else[];p=f'{CA}/{m}/{j[-1]}'if j else None
